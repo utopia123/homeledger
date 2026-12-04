@@ -112,7 +112,9 @@ const fabHref = (html) => {
   check('快记页渲染成功', r.status === 200, `HTTP ${r.status}`);
   const cats = r.text.match(/class="q-cat" data-id="(\d+)"/g) || [];
   check('快记页大类不精简（支出 20 个全显示）', cats.length === 20, `实际 ${cats.length} 个`);
-  check('未选分类时记账区隐藏（先选分类再出金额）', /id="q-bottom"[^>]*class="[^"]*is-hidden|class="[^"]*is-hidden[^"]*"[^>]*id="q-bottom"/.test(r.text));
+  check('记账区常驻（金额与保存不依赖先选分类）', r.text.includes('id="q-bottom"') && !/id="q-bottom"[^>]*is-hidden/.test(r.text));
+  const r2 = await req('GET', '/quick?ui=2');
+  check('交互方案可切换（ui=2 抽屉）', r2.status === 200 && r2.text.includes('data-ui="2"'), `HTTP ${r2.status}`);
   const jt = r.text.match(/class="q-cat" data-id="(\d+)"[\s\S]{0,120}?交通/);
   check('分类里能找到「交通」', !!jt, jt ? `id=${jt[1]}` : '未找到');
 

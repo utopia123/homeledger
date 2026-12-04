@@ -29,12 +29,15 @@ function defaultAccountId(ledgerId) {
 router.get('/quick', auth.requireLogin, auth.requireLedgerWrite, (req, res) => {
   const ledgerId = Number(res.locals.ledger.id);
   const type = req.query.type === 'income' ? 'income' : 'expense';
+  // 交互方案预览：1 换页 / 2 抽屉 / 3 展开 / 4 向导（默认 1）
+  const uiVariant = ['1', '2', '3', '4'].indexOf(String(req.query.ui)) >= 0 ? String(req.query.ui) : '1';
   const form = fd.txFormData(ledgerId, req.session.userId);
   res.render('quick', {
     title: '快记',
     activeNav: 'new',
     bodyClass: 'is-quick',
     type,
+    uiVariant,
     today: todayStr(),
     form,
     tree: type === 'income' ? form.incomeTree : form.expenseTree,

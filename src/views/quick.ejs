@@ -2,12 +2,13 @@
   var accs = form.accounts || [];
   var defaultAcc = defaultAccountId || (accs[0] ? accs[0].id : '');
   var roots = tree || [];
+  var ui = (typeof uiVariant !== 'undefined' && uiVariant) ? String(uiVariant) : '1';
 %>
-<div class="quick-wrap">
+<div class="quick-wrap" data-ui="<%= ui %>">
   <div class="quick-head">
     <div class="quick-seg">
-      <a href="/quick?type=expense" class="<%= type === 'expense' ? 'on' : '' %>">支出</a>
-      <a href="/quick?type=income" class="<%= type === 'income' ? 'on' : '' %>">收入</a>
+      <a href="/quick?type=expense&ui=<%= ui %>" class="<%= type === 'expense' ? 'on' : '' %>">支出</a>
+      <a href="/quick?type=income&ui=<%= ui %>" class="<%= type === 'income' ? 'on' : '' %>">收入</a>
     </div>
     <a class="quick-more" href="/transactions/new?type=<%= type %>" title="完整表单（转账/借贷/分账等）">完整表单</a>
   </div>
@@ -17,26 +18,42 @@
     <input type="hidden" name="type" value="<%= type %>">
     <input type="hidden" name="category_id" id="q-category" value="">
 
-    <%# 第一步：只选分类。选中后底部才出现金额与保存，避免一屏塞满 %>
-    <div class="quick-scroll">
-      <div class="quick-block">
-        <div class="quick-label">选分类<span class="quick-hint">点一下就出来金额</span></div>
+    <% if (ui === '4') { %>
+      <div class="q-steps" id="q-steps">
+        <span class="on" data-step="1"><i>1</i>选分类</span>
+        <span data-step="2"><i>2</i>填金额</span>
+      </div>
+    <% } %>
+
+    <%# 中区：大类页 / 小类页，按 ui 方案切换显示方式 %>
+    <div class="quick-scroll" id="q-stage">
+      <div class="quick-block" id="stage-root">
+        <div class="quick-label">选分类<span class="quick-hint">点大类，再选细分（也可以不选）</span></div>
         <div class="quick-grid" id="q-grid">
           <% roots.forEach(function(root){ %>
-            <button type="button" class="q-cat" data-id="<%= root.id %>">
+            <button type="button" class="q-cat" data-id="<%= root.id %>" data-name="<%= root.name %>">
               <span class="ci"><%= root.icon %></span>
               <span class="cn"><%= root.name %></span>
             </button>
           <% }); %>
         </div>
+        <div class="quick-tip" id="q-tip">先点一个大类；细分不选也行，会直接记到大类</div>
+      </div>
 
-        <div class="quick-tip" id="q-tip">选好分类后，下方会出现金额输入与「记下这笔」</div>
-
-        <div class="quick-subs" id="q-subs">
+      <div class="quick-block hidden" id="stage-sub">
+        <div class="sub-head">
+          <button type="button" class="sub-back" id="q-back"><svg class="icon sm"><use href="#i-chevron-left"></use></svg>大类</button>
+          <b id="q-sub-title">细分</b>
+          <button type="button" class="sub-skip" id="q-skip">跳过细分</button>
+        </div>
+        <div class="sub-grid" id="q-sub-grid">
           <% roots.forEach(function(root){ %>
-            <div class="q-children hidden" data-parent="<%= root.id %>">
+            <div class="sub-group hidden" data-parent="<%= root.id %>">
               <% (root.children || []).forEach(function(c){ %>
-                <button type="button" class="q-chip" data-id="<%= c.id %>"><%= c.icon %> <%= c.name %></button>
+                <button type="button" class="q-sub" data-id="<%= c.id %>">
+                  <span class="ci"><%= c.icon %></span>
+                  <span class="cn"><%= c.name %></span>
+                </button>
               <% }); %>
             </div>
           <% }); %>
@@ -44,8 +61,7 @@
       </div>
     </div>
 
-    <%# 第二步：选好分类后才出现 %>
-    <div class="quick-bottom is-hidden" id="q-bottom">
+    <div class="quick-bottom" id="q-bottom">
       <div class="quick-block">
         <div class="quick-amount">
           <span class="cur">¥</span>
@@ -68,7 +84,6 @@
             </select>
           </div>
         </div>
-        <%# 备注默认收起：不填就不占高度，点一下才展开输入 %>
         <div class="quick-note">
           <button type="button" class="q-note-chip" id="q-note-chip">＋ 备注</button>
           <input type="text" name="note" id="q-note" maxlength="60" placeholder="例如：地铁 2 号线" class="q-note-input hidden">
@@ -78,64 +93,111 @@
       <button class="btn btn-primary btn-lg btn-block quick-save" type="submit" id="q-save">记下这笔</button>
     </div>
   </form>
+
+  <%# 方案 2（抽屉）的遮罩；其余方案不显示 %>
+  <div class="q-mask" id="q-mask"></div>
 </div>
 
 <script>
 (function () {
   var form = document.getElementById('quick-form');
   if (!form) return;
+  var wrap = document.querySelector('.quick-wrap');
+  var ui = wrap.dataset.ui || '1';
   var hidden = document.getElementById('q-category');
   var amount = document.getElementById('q-amount');
-  var bottom = document.getElementById('q-bottom');
-  var tip = document.getElementById('q-tip');
+  var stageRoot = document.getElementById('stage-root');
+  var stageSub = document.getElementById('stage-sub');
+  var stage = document.getElementById('q-stage');
+  var mask = document.getElementById('q-mask');
+  var title = document.getElementById('q-sub-title');
+  var grid = document.getElementById('q-sub-grid');
   var cats = Array.prototype.slice.call(document.querySelectorAll('.q-cat'));
-  var childBoxes = Array.prototype.slice.call(document.querySelectorAll('.q-children'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.sub-group'));
   var currentRoot = null;
 
-  function showChildren(rootId) {
-    childBoxes.forEach(function (b) {
-      b.classList.toggle('hidden', String(b.dataset.parent) !== String(rootId));
+  function markRoot(id) {
+    cats.forEach(function (b) { b.classList.toggle('on', b.dataset.id === String(id)); });
+  }
+
+  function showSub(id, name) {
+    currentRoot = String(id);
+    hidden.value = currentRoot;              // 默认记到大类
+    markRoot(id);
+    title.textContent = name || '细分';
+    groups.forEach(function (g) {
+      g.classList.toggle('hidden', String(g.dataset.parent) !== String(id));
+      Array.prototype.forEach.call(g.querySelectorAll('.q-sub'), function (b) { b.classList.remove('on'); });
+    });
+
+    if (ui === '2') {
+      // 抽屉：大类留在原位，小类从底部浮出
+      stageSub.classList.remove('hidden');
+      stageSub.classList.add('as-sheet');
+      mask.classList.add('on');
+    } else if (ui === '3') {
+      // 就地展开：大类保持可见，小类接在下面（需要滚动才能看全）
+      stageSub.classList.remove('hidden');
+      stageSub.classList.remove('as-sheet');
+    } else {
+      // 换页 / 向导：大类收起，整屏换成小类
+      stageRoot.classList.add('hidden');
+      stageSub.classList.remove('hidden');
+      stageSub.classList.remove('as-sheet');
+      stage.scrollTop = 0;
+    }
+    if (ui === '4') setStep(2);
+    if (amount) setTimeout(function () { amount.focus(); }, 80);
+  }
+
+  /** 方案 4 的步骤条 */
+  function setStep(n) {
+    var bar = document.getElementById('q-steps');
+    if (!bar) return;
+    Array.prototype.forEach.call(bar.children, function (s) {
+      s.classList.toggle('on', Number(s.dataset.step) <= n);
     });
   }
 
-  /** 选好第一个分类后，底部记账区才出现（同时切换成固定布局） */
-  function revealForm() {
-    if (bottom && bottom.classList.contains('is-hidden')) {
-      bottom.classList.remove('is-hidden');
-      if (tip) tip.classList.add('hidden');
-      document.body.classList.add('q-picked');
-      if (amount) amount.focus();
-    }
+  function backToRoot() {
+    stageRoot.classList.remove('hidden');
+    stageSub.classList.add('hidden');
+    stageSub.classList.remove('as-sheet');
+    if (mask) mask.classList.remove('on');
+    if (ui === '4') setStep(1);
   }
 
   cats.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var id = btn.dataset.id;
-      currentRoot = id;
-      hidden.value = id;                       // 只选大类：直接用父分类 id 记账
-      cats.forEach(function (b) { b.classList.toggle('on', b === btn); });
-      childBoxes.forEach(function (box) {
-        Array.prototype.forEach.call(box.querySelectorAll('.q-chip'), function (c) { c.classList.remove('on'); });
-      });
-      showChildren(id);
-      revealForm();
-      if (amount) amount.focus();
+      showSub(btn.dataset.id, btn.dataset.name || btn.querySelector('.cn').textContent);
     });
   });
 
-  /* 细分是可选项：点一下选中（覆盖成大类的子类），再点一下退回大类 */
-  document.querySelectorAll('.q-chip').forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      var on = chip.classList.toggle('on');
-      hidden.value = on ? chip.dataset.id : currentRoot;
-      if (on) {
-        var box = chip.closest('.q-children');
-        box.querySelectorAll('.q-chip').forEach(function (c) { if (c !== chip) c.classList.remove('on'); });
-      }
-      revealForm();
+  var back = document.getElementById('q-back');
+  if (back) back.addEventListener('click', backToRoot);
+
+  var skip = document.getElementById('q-skip');
+  if (skip) {
+    skip.addEventListener('click', function () {
+      hidden.value = currentRoot;             // 明说跳过：只记大类
+      if (ui === '2') { backToRoot(); } else { backToRoot(); }
+      if (amount) amount.focus();
+    });
+  }
+
+  // 点细分：记到子类，并把选中态标出来
+  document.querySelectorAll('.q-sub').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var group = b.closest('.sub-group');
+      group.querySelectorAll('.q-sub').forEach(function (x) { x.classList.toggle('on', x === b); });
+      hidden.value = b.dataset.id;
+      if (ui === '2') backToRoot();            // 抽屉：选完自动收起，直接填金额
       if (amount && !amount.value) amount.focus();
     });
   });
+
+  // 抽屉遮罩：点一下收起（保留大类选择）
+  if (mask) mask.addEventListener('click', backToRoot);
 
   if (amount) {
     amount.addEventListener('input', function () {
@@ -146,7 +208,6 @@
     });
   }
 
-  /* 备注：默认收起成一个小按钮，点开才展开输入 */
   var noteChip = document.getElementById('q-note-chip');
   var noteInput = document.getElementById('q-note');
   if (noteChip && noteInput) {
@@ -156,7 +217,7 @@
       noteInput.focus();
     });
     noteInput.addEventListener('blur', function () {
-      if (noteInput.value.trim()) return;      // 有内容就保持展开，方便改
+      if (noteInput.value.trim()) return;
       noteInput.classList.add('hidden');
       noteChip.classList.remove('hidden');
     });
