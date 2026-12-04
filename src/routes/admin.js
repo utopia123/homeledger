@@ -9,6 +9,7 @@ const {
   getSetting, setSetting, createDefaultAccounts, addLedgerMember,
 } = require('../db');
 const auth = require('../lib/auth');
+const theme = require('../lib/theme');
 const ai = require('../lib/ai');
 const txn = require('../lib/txn');
 const importer = require('../lib/importers');
@@ -204,10 +205,17 @@ router.post('/settings/password', auth.requireLogin, (req, res) => {
   res.redirect('/settings');
 });
 
-/** 主题切换（同时写 session 与用户表） */
+/** 主题切换：/theme/next 循环切下一套；/theme/<key> 直接指定（4 套之一） */
+router.get('/theme/next', auth.requireLogin, (req, res) => {
+  const cur = (get('SELECT theme FROM users WHERE id = ?', req.session.userId) || {}).theme;
+  const key = theme.nextKey(cur);
+  run('UPDATE users SET theme = ? WHERE id = ?', key, req.session.userId);
+  res.redirect(req.get('referer') || '/');
+});
+
 router.get('/theme/:mode', auth.requireLogin, (req, res) => {
-  const mode = req.params.mode === 'dark' ? 'dark' : 'light';
-  run('UPDATE users SET theme = ? WHERE id = ?', mode, req.session.userId);
+  const key = theme.KEYS.indexOf(req.params.mode) >= 0 ? req.params.mode : 'light';
+  run('UPDATE users SET theme = ? WHERE id = ?', key, req.session.userId);
   res.redirect(req.get('referer') || '/');
 });
 

@@ -36,12 +36,20 @@
       <button class="btn btn-primary" type="submit">保存资料</button>
     </form>
     <div class="divider"></div>
-    <div class="row between">
-      <div>
-        <b>外观主题</b>
-        <div class="tiny muted">当前：<%= user.theme === 'dark' ? '深色' : '浅色' %></div>
+    <div>
+      <b>外观主题</b>
+      <div class="tiny muted" style="margin:2px 0 8px">当前：<%= (themes.find(function(t){ return t.key === themeKey; }) || themes[0]).name %> · 共 4 套，点一下立即生效</div>
+      <div class="theme-picker">
+        <% themes.forEach(function(t){ %>
+          <a class="theme-opt <%= themeKey === t.key ? 'on' : '' %>" href="/theme/<%= t.key %>" title="<%= t.desc %>">
+            <span class="theme-dot" style="background:<%= t.dot %>"></span>
+            <span class="theme-meta">
+              <span class="theme-name"><%= t.name %></span>
+              <span class="theme-desc"><%= t.desc %></span>
+            </span>
+          </a>
+        <% }); %>
       </div>
-      <a class="btn btn-sm" href="/theme/<%= user.theme === 'dark' ? 'light' : 'dark' %>">切换到<%= user.theme === 'dark' ? '浅色' : '深色' %></a>
     </div>
     <div class="divider"></div>
     <div class="row between">

@@ -89,8 +89,8 @@
 
     <div class="sidebar-foot">
       <div class="row" style="gap:6px">
-        <a class="btn btn-sm btn-icon btn-ghost" href="/theme/<%= (user && user.theme) === 'dark' ? 'light' : 'dark' %>" title="切换主题" aria-label="切换主题">
-          <% if ((user && user.theme) === 'dark') { %><svg class="icon sm"><use href="#i-sun"></use></svg><% } else { %><svg class="icon sm"><use href="#i-moon"></use></svg><% } %>
+        <a class="btn btn-sm btn-icon btn-ghost" href="/theme/next" title="切换主题（共 4 套）" aria-label="切换主题">
+          <% if (themeIsDark) { %><svg class="icon sm"><use href="#i-sun"></use></svg><% } else { %><svg class="icon sm"><use href="#i-moon"></use></svg><% } %>
         </a>
         <span class="spacer"></span>
         <span class="tiny muted"><%= user ? '@' + user.username : '' %></span>

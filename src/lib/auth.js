@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const session = require('express-session');
 const { all, get, run, tx, nowStr } = require('../db');
+const themeLib = require('./theme');
 
 /* -------------------------------- 密码哈希 --------------------------------- */
 
@@ -149,6 +150,9 @@ function context(req, res, next) {
   res.locals.unreadCount = 0;
   res.locals.isAdmin = false;
   res.locals.simpleMode = false;
+  res.locals.themes = themeLib.THEMES;
+  res.locals.themeKey = 'light';
+  res.locals.themeIsDark = false;
   res.locals.q = req.query || {};
   res.locals.path = req.path;
   res.locals.csrf = csrfToken(req);
@@ -178,6 +182,8 @@ function context(req, res, next) {
       res.locals.unreadCount = Number((get('SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND is_read = 0', u.id) || {}).c || 0);
       res.locals.isAdmin = !!u.is_admin;
       res.locals.simpleMode = !!u.simple_mode;
+      res.locals.themeKey = themeLib.byKey(u.theme).key;
+      res.locals.themeIsDark = themeLib.byKey(u.theme).dark;
     } else {
       req.session.userId = null;
     }
