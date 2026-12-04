@@ -40,6 +40,13 @@
         <div class="quick-tip" id="q-tip">先点一个大类；细分不选也行，会直接记到大类</div>
       </div>
 
+      <%# 选中大类后：大类折叠，这里显示「已选哪个」，点一下可重新展开 %>
+      <div class="q-picked hidden" id="q-picked">
+        <span class="q-picked-ico" id="q-picked-ico"></span>
+        <span class="q-picked-name" id="q-picked-name"></span>
+        <button type="button" class="q-picked-change" id="q-picked-change">换分类</button>
+      </div>
+
       <div class="quick-block hidden" id="stage-sub">
         <div class="sub-head">
           <button type="button" class="sub-back" id="q-back"><svg class="icon sm"><use href="#i-chevron-left"></use></svg>大类</button>
@@ -120,7 +127,7 @@
     cats.forEach(function (b) { b.classList.toggle('on', b.dataset.id === String(id)); });
   }
 
-  function showSub(id, name) {
+  function showSub(id, name, icon) {
     currentRoot = String(id);
     hidden.value = currentRoot;              // 默认记到大类
     markRoot(id);
@@ -136,14 +143,14 @@
       stageSub.classList.add('as-sheet');
       mask.classList.add('on');
     } else if (ui === '3') {
-      // 定稿方案：大类保持多行可点；只把小类「推到露头」为止，不把大类整块顶走
+      // 定稿方案：选中后把大类整块折叠，只留「已选 XX · 换分类」，小类直接出现，不用滚
+      stageRoot.classList.add('folded');
+      picked.classList.remove('hidden');
+      pickedIco.textContent = icon || '';
+      pickedName.textContent = name || '已选分类';
       stageSub.classList.remove('hidden');
       stageSub.classList.remove('as-sheet');
-      setTimeout(function () {
-        var subTop = stageSub.offsetTop - stage.offsetTop;
-        var want = subTop + 96 - (stage.scrollTop + stage.clientHeight);
-        if (want > 0) stage.scrollBy({ top: want, behavior: 'smooth' });
-      }, 40);
+      stage.scrollTop = 0;
     } else {
       // 换页 / 向导：大类收起，整屏换成小类
       stageRoot.classList.add('hidden');
@@ -165,18 +172,38 @@
   }
 
   function backToRoot() {
+    stageRoot.classList.remove('folded');
     stageRoot.classList.remove('hidden');
     stageSub.classList.add('hidden');
     stageSub.classList.remove('as-sheet');
     if (mask) mask.classList.remove('on');
+    var pb = document.getElementById('q-picked');
+    if (pb) pb.classList.add('hidden');
     if (ui === '4') setStep(1);
   }
 
   cats.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      showSub(btn.dataset.id, btn.dataset.name || btn.querySelector('.cn').textContent);
+      showSub(btn.dataset.id, btn.dataset.name || btn.querySelector('.cn').textContent, (btn.querySelector('.ci') || {}).textContent);
     });
   });
+
+  // 「换分类」：把大类重新展开，收起小类
+  var picked = document.getElementById('q-picked');
+  var pickedIco = document.getElementById('q-picked-ico');
+  var pickedName = document.getElementById('q-picked-name');
+  var pickedChange = document.getElementById('q-picked-change');
+  if (pickedChange) {
+    pickedChange.addEventListener('click', function () {
+      stageRoot.classList.remove('folded');
+      picked.classList.add('hidden');
+      stageSub.classList.add('hidden');
+      stageSub.classList.remove('as-sheet');
+      if (mask) mask.classList.remove('on');
+      stage.scrollTop = 0;
+      if (ui === '4') setStep(1);
+    });
+  }
 
   var back = document.getElementById('q-back');
   if (back) back.addEventListener('click', backToRoot);
