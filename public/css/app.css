@@ -699,6 +699,27 @@ a.chip:hover { border-color: var(--primary); color: var(--primary); background: 
   .quick-head { margin-bottom: 8px; }
 }
 
+/* 手机端：只让分类区滚动，底部「金额 / 日期账户备注 / 保存」钉在底部导航上方，不用往下滑 */
+@media (max-width: 820px), (pointer: fine) and (max-width: 1024px) {
+  .quick-wrap {
+    position: fixed; left: 0; right: 0;
+    top: var(--topbar-h);
+    bottom: calc(62px + env(safe-area-inset-bottom));
+    max-width: none; margin: 0; padding: 10px 12px 0;
+    display: flex; flex-direction: column;
+  }
+  .quick-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .quick-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .quick-scroll .quick-block { margin-bottom: 0; }
+  .quick-bottom {
+    flex: 0 0 auto; padding-top: 8px; background: var(--bg);
+    box-shadow: 0 -10px 18px -14px rgba(10, 15, 26, .35);
+  }
+  .quick-bottom .quick-block { margin-bottom: 8px; padding: 10px 11px; }
+  .quick-bottom .quick-amount input { font-size: 28px; }
+  .quick-save { margin: 0 0 6px; }
+}
+
 body.sheet-open { overflow: hidden; }
 
 /* 手机/平板：隐藏行内长列表，改用抽屉入口 */

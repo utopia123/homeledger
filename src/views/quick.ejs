@@ -12,62 +12,66 @@
     <a class="quick-more" href="/transactions/new?type=<%= type %>" title="完整表单（转账/借贷/分账等）">完整表单</a>
   </div>
 
-  <form method="post" action="/quick" id="quick-form">
+  <form method="post" action="/quick" id="quick-form" class="quick-form">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <input type="hidden" name="type" value="<%= type %>">
     <input type="hidden" name="category_id" id="q-category" value="">
 
-    <div class="quick-block">
-      <div class="quick-label">选分类<span class="quick-hint">选大类就行，细分可选</span></div>
-      <div class="quick-grid" id="q-grid">
-        <% tree.forEach(function(root){ %>
-          <button type="button" class="q-cat" data-id="<%= root.id %>">
-            <span class="ci"><%= root.icon %></span>
-            <span class="cn"><%= root.name %></span>
-          </button>
-        <% }); %>
+    <%# 分类区可滚动，底部「金额 / 日期账户备注 / 保存」始终钉在导航栏上方 %>
+    <div class="quick-scroll">
+      <div class="quick-block">
+        <div class="quick-label">选分类<span class="quick-hint">选大类就行，细分可选</span></div>
+        <div class="quick-grid" id="q-grid">
+          <% tree.forEach(function(root){ %>
+            <button type="button" class="q-cat" data-id="<%= root.id %>">
+              <span class="ci"><%= root.icon %></span>
+              <span class="cn"><%= root.name %></span>
+            </button>
+          <% }); %>
+        </div>
+        <div class="quick-subs" id="q-subs">
+          <% tree.forEach(function(root){ %>
+            <div class="q-children hidden" data-parent="<%= root.id %>">
+              <% (root.children || []).forEach(function(c){ %>
+                <button type="button" class="q-chip" data-id="<%= c.id %>"><%= c.icon %> <%= c.name %></button>
+              <% }); %>
+            </div>
+          <% }); %>
+        </div>
       </div>
-      <div class="quick-subs" id="q-subs">
-        <% tree.forEach(function(root){ %>
-          <div class="q-children hidden" data-parent="<%= root.id %>">
-            <% (root.children || []).forEach(function(c){ %>
-              <button type="button" class="q-chip" data-id="<%= c.id %>"><%= c.icon %> <%= c.name %></button>
-            <% }); %>
+    </div>
+
+    <div class="quick-bottom">
+      <div class="quick-block">
+        <div class="quick-amount">
+          <span class="cur">¥</span>
+          <input id="q-amount" name="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
+        </div>
+      </div>
+
+      <div class="quick-block">
+        <div class="row" style="gap:10px">
+          <div class="field" style="flex:1;margin:0">
+            <label>日期</label>
+            <input type="date" name="txn_date" value="<%= today %>">
           </div>
-        <% }); %>
-      </div>
-    </div>
-
-    <div class="quick-block">
-      <div class="quick-label">金额</div>
-      <div class="quick-amount">
-        <span class="cur">¥</span>
-        <input id="q-amount" name="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
-      </div>
-    </div>
-
-    <div class="quick-block">
-      <div class="row" style="gap:10px">
-        <div class="field" style="flex:1;margin:0">
-          <label>日期</label>
-          <input type="date" name="txn_date" value="<%= today %>">
+          <div class="field" style="flex:1;margin:0">
+            <label>账户</label>
+            <select name="account_id">
+              <% accs.forEach(function(a){ %>
+                <option value="<%= a.id %>" <%= Number(a.id) === Number(defaultAcc) ? 'selected' : '' %>><%= a.icon %> <%= a.name %></option>
+              <% }); %>
+            </select>
+          </div>
         </div>
-        <div class="field" style="flex:1;margin:0">
-          <label>账户</label>
-          <select name="account_id">
-            <% accs.forEach(function(a){ %>
-              <option value="<%= a.id %>" <%= Number(a.id) === Number(defaultAcc) ? 'selected' : '' %>><%= a.icon %> <%= a.name %></option>
-            <% }); %>
-          </select>
+        <div class="field" style="margin-top:8px;margin-bottom:0">
+          <label>备注<span class="quick-hint">可不填</span></label>
+          <input type="text" name="note" maxlength="60" placeholder="例如：地铁 2 号线">
         </div>
       </div>
-      <div class="field" style="margin-top:10px;margin-bottom:0">
-        <label>备注<span class="quick-hint">可不填</span></label>
-        <input type="text" name="note" maxlength="60" placeholder="例如：地铁 2 号线">
-      </div>
-    </div>
 
-    <button class="btn btn-primary btn-lg btn-block quick-save" type="submit" id="q-save">记下这笔</button>
+      <button class="btn btn-primary btn-lg btn-block quick-save" type="submit" id="q-save">记下这笔</button>
+    </div>
   </form>
 </div>
 
