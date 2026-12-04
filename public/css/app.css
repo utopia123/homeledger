@@ -688,6 +688,16 @@ a.chip:hover { border-color: var(--primary); color: var(--primary); background: 
   font-family: var(--font); font-size: 34px; font-weight: 700; color: var(--text); outline: none;
 }
 .quick-save { margin-top: 4px; }
+/* 备注：默认收起成按钮，点开才展开输入 */
+.quick-note { margin-top: 8px; }
+.q-note-chip {
+  width: 100%; text-align: left; padding: 8px 10px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  font-family: var(--font); font-size: 12.5px; cursor: pointer;
+}
+.q-note-chip:active { background: var(--card-2); }
+.q-note-input { width: 100%; }
 @media (max-width: 520px) {
   /* 5 列 4 行，20 个大类一屏装得下，不用为了选分类去滚 */
   .quick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -712,12 +722,21 @@ a.chip:hover { border-color: var(--primary); color: var(--primary); background: 
   .quick-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .quick-scroll .quick-block { margin-bottom: 0; }
   .quick-bottom {
-    flex: 0 0 auto; padding-top: 8px; background: var(--bg);
+    flex: 0 0 auto; padding-top: 6px; background: var(--bg); position: relative;
     box-shadow: 0 -10px 18px -14px rgba(10, 15, 26, .35);
   }
-  .quick-bottom .quick-block { margin-bottom: 8px; padding: 10px 11px; }
-  .quick-bottom .quick-amount input { font-size: 28px; }
+  /* 分类区被截断时用渐隐提示「还有内容」，避免看起来像被切坏 */
+  .quick-bottom::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -18px; height: 18px;
+    background: linear-gradient(to top, var(--bg), transparent); pointer-events: none;
+  }
+  .quick-bottom .quick-block { margin-bottom: 6px; padding: 8px 10px; }
+  .quick-bottom .quick-amount input { font-size: 26px; }
   .quick-save { margin: 0 0 6px; }
+  /* 手机上一律 5 列小格：20 个大类 4 行放得下，不用滚动 */
+  .quick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .q-cat { padding: 6px 1px; font-size: 10.5px; border-radius: 9px; }
+  .q-cat .ci { font-size: 16px; }
 }
 
 body.sheet-open { overflow: hidden; }

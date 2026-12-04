@@ -64,9 +64,10 @@
             </select>
           </div>
         </div>
-        <div class="field" style="margin-top:8px;margin-bottom:0">
-          <label>备注<span class="quick-hint">可不填</span></label>
-          <input type="text" name="note" maxlength="60" placeholder="例如：地铁 2 号线">
+        <%# 备注默认收起：不填就不占高度，点一下才展开输入 %>
+        <div class="quick-note">
+          <button type="button" class="q-note-chip" id="q-note-chip">＋ 备注</button>
+          <input type="text" name="note" id="q-note" maxlength="60" placeholder="例如：地铁 2 号线" class="q-note-input hidden">
         </div>
       </div>
 
@@ -123,6 +124,25 @@
       amount.value = amount.value.replace(/[^\d.]/g, '');
     });
     amount.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); }
+    });
+  }
+
+  /* 备注：默认收起成一个小按钮，点开才展开输入，省下固定底栏的高度给分类区 */
+  var noteChip = document.getElementById('q-note-chip');
+  var noteInput = document.getElementById('q-note');
+  if (noteChip && noteInput) {
+    noteChip.addEventListener('click', function () {
+      noteChip.classList.add('hidden');
+      noteInput.classList.remove('hidden');
+      noteInput.focus();
+    });
+    noteInput.addEventListener('blur', function () {
+      if (noteInput.value.trim()) return;      // 有内容就保持展开，方便改
+      noteInput.classList.add('hidden');
+      noteChip.classList.remove('hidden');
+    });
+    noteInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); }
     });
   }
