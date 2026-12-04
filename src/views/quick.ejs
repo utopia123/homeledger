@@ -44,7 +44,7 @@
         <div class="sub-head">
           <button type="button" class="sub-back" id="q-back"><svg class="icon sm"><use href="#i-chevron-left"></use></svg>大类</button>
           <b id="q-sub-title">细分</b>
-          <button type="button" class="sub-skip" id="q-skip">跳过细分</button>
+          <span class="sub-hint">不选就直接记大类</span>
         </div>
         <div class="sub-grid" id="q-sub-grid">
           <% roots.forEach(function(root){ %>
@@ -136,9 +136,14 @@
       stageSub.classList.add('as-sheet');
       mask.classList.add('on');
     } else if (ui === '3') {
-      // 就地展开：大类保持可见，小类接在下面（需要滚动才能看全）
+      // 定稿方案：大类保持多行可点；只把小类「推到露头」为止，不把大类整块顶走
       stageSub.classList.remove('hidden');
       stageSub.classList.remove('as-sheet');
+      setTimeout(function () {
+        var subTop = stageSub.offsetTop - stage.offsetTop;
+        var want = subTop + 96 - (stage.scrollTop + stage.clientHeight);
+        if (want > 0) stage.scrollBy({ top: want, behavior: 'smooth' });
+      }, 40);
     } else {
       // 换页 / 向导：大类收起，整屏换成小类
       stageRoot.classList.add('hidden');
@@ -175,15 +180,6 @@
 
   var back = document.getElementById('q-back');
   if (back) back.addEventListener('click', backToRoot);
-
-  var skip = document.getElementById('q-skip');
-  if (skip) {
-    skip.addEventListener('click', function () {
-      hidden.value = currentRoot;             // 明说跳过：只记大类
-      if (ui === '2') { backToRoot(); } else { backToRoot(); }
-      if (amount) amount.focus();
-    });
-  }
 
   // 点细分：记到子类，并把选中态标出来
   document.querySelectorAll('.q-sub').forEach(function (b) {

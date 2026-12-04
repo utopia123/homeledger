@@ -29,8 +29,8 @@ function defaultAccountId(ledgerId) {
 router.get('/quick', auth.requireLogin, auth.requireLedgerWrite, (req, res) => {
   const ledgerId = Number(res.locals.ledger.id);
   const type = req.query.type === 'income' ? 'income' : 'expense';
-  // 交互方案预览：1 换页 / 2 抽屉 / 3 展开 / 4 向导（默认 1）
-  const uiVariant = ['1', '2', '3', '4'].indexOf(String(req.query.ui)) >= 0 ? String(req.query.ui) : '1';
+  // 交互方案：3 顶部大类多行 + 下方小类（默认，2026-12-04 定稿）；1 换页 / 2 抽屉 / 4 向导 保留可试
+  const uiVariant = ['1', '2', '3', '4'].indexOf(String(req.query.ui)) >= 0 ? String(req.query.ui) : '3';
   const form = fd.txFormData(ledgerId, req.session.userId);
   res.render('quick', {
     title: '快记',
