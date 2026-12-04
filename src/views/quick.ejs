@@ -1,9 +1,7 @@
 <%
   var accs = form.accounts || [];
   var defaultAcc = defaultAccountId || (accs[0] ? accs[0].id : '');
-  var primary = cats.primary || [];
-  var more = cats.more || [];
-  var allRoots = primary.concat(more);
+  var roots = tree || [];
 %>
 <div class="quick-wrap">
   <div class="quick-head">
@@ -24,7 +22,7 @@
       <div class="quick-block">
         <div class="quick-label">选分类<span class="quick-hint">点一下就出来金额</span></div>
         <div class="quick-grid" id="q-grid">
-          <% primary.forEach(function(root){ %>
+          <% roots.forEach(function(root){ %>
             <button type="button" class="q-cat" data-id="<%= root.id %>">
               <span class="ci"><%= root.icon %></span>
               <span class="cn"><%= root.name %></span>
@@ -32,22 +30,10 @@
           <% }); %>
         </div>
 
-        <% if (more.length) { %>
-          <button type="button" class="q-more-btn" id="q-more-btn">更多分类（<%= more.length %>）</button>
-          <div class="quick-grid q-more-grid is-hidden" id="q-more">
-            <% more.forEach(function(root){ %>
-              <button type="button" class="q-cat" data-id="<%= root.id %>">
-                <span class="ci"><%= root.icon %></span>
-                <span class="cn"><%= root.name %></span>
-              </button>
-            <% }); %>
-          </div>
-        <% } %>
-
         <div class="quick-tip" id="q-tip">选好分类后，下方会出现金额输入与「记下这笔」</div>
 
         <div class="quick-subs" id="q-subs">
-          <% allRoots.forEach(function(root){ %>
+          <% roots.forEach(function(root){ %>
             <div class="q-children hidden" data-parent="<%= root.id %>">
               <% (root.children || []).forEach(function(c){ %>
                 <button type="button" class="q-chip" data-id="<%= c.id %>"><%= c.icon %> <%= c.name %></button>
@@ -137,17 +123,7 @@
     });
   });
 
-  /* 更多分类：原地展开，不弹窗、不跳页 */
-  var moreBtn = document.getElementById('q-more-btn');
-  var moreBox = document.getElementById('q-more');
-  if (moreBtn && moreBox) {
-    moreBtn.addEventListener('click', function () {
-      var collapsed = moreBox.classList.toggle('is-hidden');
-      moreBtn.textContent = collapsed ? '更多分类' : '收起更多分类';
-    });
-  }
-
-  // 细分是可选项：点一下选中（覆盖成大类的子类），再点一下退回大类
+  /* 细分是可选项：点一下选中（覆盖成大类的子类），再点一下退回大类 */
   document.querySelectorAll('.q-chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       var on = chip.classList.toggle('on');

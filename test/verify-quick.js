@@ -111,12 +111,7 @@ const fabHref = (html) => {
   r = await req('GET', '/quick');
   check('快记页渲染成功', r.status === 200, `HTTP ${r.status}`);
   const cats = r.text.match(/class="q-cat" data-id="(\d+)"/g) || [];
-  check('快记页大类齐全（常用 10 + 更多 10）', cats.length === 20, `实际 ${cats.length} 个`);
-  // 常用区在「更多分类」按钮之前，按按钮切段统计
-  const primaryHtml = r.text.split('id="q-more-btn"')[0];
-  const primaryCount = (primaryHtml.match(/class="q-cat" data-id="/g) || []).length;
-  check('常用分类只露 10 个', primaryCount === 10, `实际 ${primaryCount} 个`);
-  check('有「更多分类」入口且默认收起', r.text.includes('id="q-more-btn"') && r.text.includes('q-more-grid is-hidden'));
+  check('快记页大类不精简（支出 20 个全显示）', cats.length === 20, `实际 ${cats.length} 个`);
   check('未选分类时记账区隐藏（先选分类再出金额）', /id="q-bottom"[^>]*class="[^"]*is-hidden|class="[^"]*is-hidden[^"]*"[^>]*id="q-bottom"/.test(r.text));
   const jt = r.text.match(/class="q-cat" data-id="(\d+)"[\s\S]{0,120}?交通/);
   check('分类里能找到「交通」', !!jt, jt ? `id=${jt[1]}` : '未找到');
