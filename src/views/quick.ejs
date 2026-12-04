@@ -1,7 +1,9 @@
 <%
-  var tree = type === 'income' ? form.incomeTree : form.expenseTree;
   var accs = form.accounts || [];
   var defaultAcc = defaultAccountId || (accs[0] ? accs[0].id : '');
+  var primary = cats.primary || [];
+  var more = cats.more || [];
+  var allRoots = primary.concat(more);
 %>
 <div class="quick-wrap">
   <div class="quick-head">
@@ -17,20 +19,35 @@
     <input type="hidden" name="type" value="<%= type %>">
     <input type="hidden" name="category_id" id="q-category" value="">
 
-    <%# 分类区可滚动，底部「金额 / 日期账户备注 / 保存」始终钉在导航栏上方 %>
+    <%# 第一步：只选分类。选中后底部才出现金额与保存，避免一屏塞满 %>
     <div class="quick-scroll">
       <div class="quick-block">
-        <div class="quick-label">选分类<span class="quick-hint">选大类就行，细分可选</span></div>
+        <div class="quick-label">选分类<span class="quick-hint">点一下就出来金额</span></div>
         <div class="quick-grid" id="q-grid">
-          <% tree.forEach(function(root){ %>
+          <% primary.forEach(function(root){ %>
             <button type="button" class="q-cat" data-id="<%= root.id %>">
               <span class="ci"><%= root.icon %></span>
               <span class="cn"><%= root.name %></span>
             </button>
           <% }); %>
         </div>
+
+        <% if (more.length) { %>
+          <button type="button" class="q-more-btn" id="q-more-btn">更多分类（<%= more.length %>）</button>
+          <div class="quick-grid q-more-grid is-hidden" id="q-more">
+            <% more.forEach(function(root){ %>
+              <button type="button" class="q-cat" data-id="<%= root.id %>">
+                <span class="ci"><%= root.icon %></span>
+                <span class="cn"><%= root.name %></span>
+              </button>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <div class="quick-tip" id="q-tip">选好分类后，下方会出现金额输入与「记下这笔」</div>
+
         <div class="quick-subs" id="q-subs">
-          <% tree.forEach(function(root){ %>
+          <% allRoots.forEach(function(root){ %>
             <div class="q-children hidden" data-parent="<%= root.id %>">
               <% (root.children || []).forEach(function(c){ %>
                 <button type="button" class="q-chip" data-id="<%= c.id %>"><%= c.icon %> <%= c.name %></button>
@@ -41,7 +58,8 @@
       </div>
     </div>
 
-    <div class="quick-bottom">
+    <%# 第二步：选好分类后才出现 %>
+    <div class="quick-bottom is-hidden" id="q-bottom">
       <div class="quick-block">
         <div class="quick-amount">
           <span class="cur">¥</span>
@@ -82,6 +100,8 @@
   if (!form) return;
   var hidden = document.getElementById('q-category');
   var amount = document.getElementById('q-amount');
+  var bottom = document.getElementById('q-bottom');
+  var tip = document.getElementById('q-tip');
   var cats = Array.prototype.slice.call(document.querySelectorAll('.q-cat'));
   var childBoxes = Array.prototype.slice.call(document.querySelectorAll('.q-children'));
   var currentRoot = null;
@@ -90,6 +110,16 @@
     childBoxes.forEach(function (b) {
       b.classList.toggle('hidden', String(b.dataset.parent) !== String(rootId));
     });
+  }
+
+  /** 选好第一个分类后，底部记账区才出现（同时切换成固定布局） */
+  function revealForm() {
+    if (bottom && bottom.classList.contains('is-hidden')) {
+      bottom.classList.remove('is-hidden');
+      if (tip) tip.classList.add('hidden');
+      document.body.classList.add('q-picked');
+      if (amount) amount.focus();
+    }
   }
 
   cats.forEach(function (btn) {
@@ -102,9 +132,20 @@
         Array.prototype.forEach.call(box.querySelectorAll('.q-chip'), function (c) { c.classList.remove('on'); });
       });
       showChildren(id);
-      if (amount) amount.focus();              // 选完分类直接能输金额
+      revealForm();
+      if (amount) amount.focus();
     });
   });
+
+  /* 更多分类：原地展开，不弹窗、不跳页 */
+  var moreBtn = document.getElementById('q-more-btn');
+  var moreBox = document.getElementById('q-more');
+  if (moreBtn && moreBox) {
+    moreBtn.addEventListener('click', function () {
+      var collapsed = moreBox.classList.toggle('is-hidden');
+      moreBtn.textContent = collapsed ? '更多分类' : '收起更多分类';
+    });
+  }
 
   // 细分是可选项：点一下选中（覆盖成大类的子类），再点一下退回大类
   document.querySelectorAll('.q-chip').forEach(function (chip) {
@@ -115,6 +156,7 @@
         var box = chip.closest('.q-children');
         box.querySelectorAll('.q-chip').forEach(function (c) { if (c !== chip) c.classList.remove('on'); });
       }
+      revealForm();
       if (amount && !amount.value) amount.focus();
     });
   });
@@ -128,7 +170,7 @@
     });
   }
 
-  /* 备注：默认收起成一个小按钮，点开才展开输入，省下固定底栏的高度给分类区 */
+  /* 备注：默认收起成一个小按钮，点开才展开输入 */
   var noteChip = document.getElementById('q-note-chip');
   var noteInput = document.getElementById('q-note');
   if (noteChip && noteInput) {

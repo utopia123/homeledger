@@ -11,7 +11,7 @@
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d6df5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 5v14H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2Z'/><path d='M8 3v18'/><path d='M13 8h3'/><path d='M13 12h3'/></svg>">
 </head>
-<body>
+<body class="<%= typeof bodyClass === 'undefined' ? '' : bodyClass %>">
 <%- include('partials/icons') %>
 <%# 简洁版：所有「记一笔」入口改走快记流程（只选大类 + 金额/时间/备注） %>
 <% var quickHref = (typeof simpleMode !== 'undefined' && simpleMode) ? '/quick' : '/transactions/new'; %>

@@ -17,6 +17,31 @@ const u = require('../lib/util');
 
 const router = express.Router();
 
+/**
+ * 简洁版的「常用分类」清单。
+ * 完整表单里 20 个大类一个不少；快记只默认露出最常用的这几个，
+ * 其余收进「更多分类」，避免一屏铺 20 个反而难找。
+ * 账本里若没有这些系统分类（用户自建分类），会自动用其余大类补齐到同样数量。
+ */
+const QUICK_PRIMARY = {
+  expense: ['餐饮', '交通', '购物', '居住', '通讯', '娱乐', '医疗健康', '教育', '人情往来', '其他支出'],
+  income: ['职业收入', '经营收入', '投资理财', '其他收入'],
+};
+
+/** 把大类树拆成「常用」与「更多」两组 */
+function splitQuick(tree, kind) {
+  const names = QUICK_PRIMARY[kind] || [];
+  const primary = [];
+  const more = [];
+  (tree || []).forEach(function (r) {
+    (names.indexOf(r.name) >= 0 ? primary : more).push(r);
+  });
+  // 自定义账本里可能命中很少，用其余大类补到 10 个（收入本来就 4 个，不用补）
+  const target = Math.min(10, (tree || []).length);
+  while (primary.length < target && more.length) primary.push(more.shift());
+  return { primary, more };
+}
+
 /** 账本里第一个可用账户（快记的默认账户，避免为了记一笔还要选账户） */
 function defaultAccountId(ledgerId) {
   const row = get(
@@ -29,12 +54,16 @@ function defaultAccountId(ledgerId) {
 router.get('/quick', auth.requireLogin, auth.requireLedgerWrite, (req, res) => {
   const ledgerId = Number(res.locals.ledger.id);
   const type = req.query.type === 'income' ? 'income' : 'expense';
+  const form = fd.txFormData(ledgerId, req.session.userId);
+  const tree = type === 'income' ? form.incomeTree : form.expenseTree;
   res.render('quick', {
     title: '快记',
     activeNav: 'new',
+    bodyClass: 'is-quick',
     type,
     today: todayStr(),
-    form: fd.txFormData(ledgerId, req.session.userId),
+    form,
+    cats: splitQuick(tree, type),
     defaultAccountId: defaultAccountId(ledgerId),
   });
 });
