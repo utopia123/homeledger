@@ -43,9 +43,20 @@ const FEATURES = [
  */
 const CHANGELOG = [
   {
+    version: '1.10.0',
+    date: '2026-12-04',
+    tag: '当前版本',
+    items: [
+      '新增：设置 →「简洁版」开关（个人级）。开启后底部导航中间的加号直接进「快记」：先点大类（细分可选），再填金额、日期、备注，保存即完成。账户自动取第一个账户，一笔三秒',
+      '快记页一屏放下 20 个大类（手机 5 列 × 4 行），选完大类自动聚焦金额，回车直接保存；保存后停在本页，方便连续记好几笔',
+      '快记只做支出/收入两类；转账、借贷、分账、标签等复杂记账点右上角「完整表单」回到原表单。桌面端侧边栏与顶栏入口同步改成「快记」',
+      '新增回归套件 verify-quick（22 断言），合计 10 套件 310 断言全绿',
+    ],
+  },
+  {
     version: '1.9.1',
     date: '2026-11-27',
-    tag: '当前版本',
+    tag: '',
     items: [
       '仓库与维护者身份切换为 utopia123/homeledger：关于页的反馈入口、作者与维护者署名、提 Issue 链接全部指向本仓库；保留原项目（sucraft-hub/homeledger，作者蘇先生）与上游 fork 的署名',
       'Docker 镜像地址同步改为 ghcr.io/utopia123/homeledger（加速中转 ghcr.milu.moe/utopia123/homeledger）；飞牛 fpk 打包的 maintainer / distributor 元数据一并更新',

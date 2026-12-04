@@ -148,6 +148,7 @@ function context(req, res, next) {
   res.locals.settings = null;
   res.locals.unreadCount = 0;
   res.locals.isAdmin = false;
+  res.locals.simpleMode = false;
   res.locals.q = req.query || {};
   res.locals.path = req.path;
   res.locals.csrf = csrfToken(req);
@@ -176,6 +177,7 @@ function context(req, res, next) {
       res.locals.ledger = res.locals.ledgers.find((l) => Number(l.id) === lid) || null;
       res.locals.unreadCount = Number((get('SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND is_read = 0', u.id) || {}).c || 0);
       res.locals.isAdmin = !!u.is_admin;
+      res.locals.simpleMode = !!u.simple_mode;
     } else {
       req.session.userId = null;
     }

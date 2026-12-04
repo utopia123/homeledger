@@ -43,6 +43,22 @@
       </div>
       <a class="btn btn-sm" href="/theme/<%= user.theme === 'dark' ? 'light' : 'dark' %>">切换到<%= user.theme === 'dark' ? '浅色' : '深色' %></a>
     </div>
+    <div class="divider"></div>
+    <div class="row between">
+      <div>
+        <b>简洁版</b>
+        <div class="tiny muted">
+          当前：<b><%= user.simple_mode ? '已开启' : '已关闭' %></b>
+          · 开启后底部中间的大加号直接进「快记」：先选大类，再填金额 / 时间 / 备注就存好
+        </div>
+      </div>
+      <form method="post" action="/settings/simple-mode">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="enabled" value="<%= user.simple_mode ? '0' : '1' %>">
+        <input type="hidden" name="back" value="/settings#account">
+        <button class="btn btn-sm <%= user.simple_mode ? '' : 'btn-primary' %>" type="submit"><%= user.simple_mode ? '关闭' : '开启' %></button>
+      </form>
+    </div>
   </div>
 
   <div class="card">

@@ -13,6 +13,9 @@
 </head>
 <body>
 <%- include('partials/icons') %>
+<%# 简洁版：所有「记一笔」入口改走快记流程（只选大类 + 金额/时间/备注） %>
+<% var quickHref = (typeof simpleMode !== 'undefined' && simpleMode) ? '/quick' : '/transactions/new'; %>
+<% var quickLabel = (typeof simpleMode !== 'undefined' && simpleMode) ? '快记' : '记一笔'; %>
 <div class="shell">
 
   <aside class="sidebar" id="sidebarNav">
@@ -41,7 +44,7 @@
       <div class="nav-group">
         <div class="nav-title">记账</div>
         <a class="nav-item <%= activeNav === 'home' ? 'active' : '' %>" href="/"><svg class="icon"><use href="#i-house"></use></svg>总览</a>
-        <% if (ledger && canWrite(ledger.role)) { %><a class="nav-item <%= activeNav === 'new' ? 'active' : '' %>" href="/transactions/new"><svg class="icon"><use href="#i-pencil"></use></svg>记一笔</a><% } %>
+        <% if (ledger && canWrite(ledger.role)) { %><a class="nav-item <%= activeNav === 'new' ? 'active' : '' %>" href="<%= quickHref %>"><svg class="icon"><use href="#i-pencil"></use></svg><%= quickLabel %></a><% } %>
         <a class="nav-item <%= activeNav === 'transactions' ? 'active' : '' %>" href="/transactions"><svg class="icon"><use href="#i-list"></use></svg>账单明细</a>
         <a class="nav-item <%= activeNav === 'calendar' ? 'active' : '' %>" href="/calendar"><svg class="icon"><use href="#i-calendar-days"></use></svg>记账日历</a>
         <a class="nav-item <%= activeNav === 'ai' ? 'active' : '' %>" href="/ai"><svg class="icon"><use href="#i-bot"></use></svg>AI 截图记账</a>
@@ -105,7 +108,7 @@
         <% if (typeof sub !== 'undefined' && sub) { %><div class="sub"><%= sub %></div><% } %>
       </div>
       <a class="btn btn-sm btn-icon" href="/search" title="搜索" aria-label="搜索"><svg class="icon sm"><use href="#i-search"></use></svg></a>
-      <% if (ledger && canWrite(ledger.role)) { %><a class="btn btn-sm btn-primary" href="/transactions/new" aria-label="记一笔"><svg class="icon sm"><use href="#i-plus"></use></svg><span class="btn-label">记一笔</span></a><% } %>
+      <% if (ledger && canWrite(ledger.role)) { %><a class="btn btn-sm btn-primary" href="<%= quickHref %>" aria-label="<%= quickLabel %>"><svg class="icon sm"><use href="#i-plus"></use></svg><span class="btn-label"><%= quickLabel %></span></a><% } %>
       <% if (ledger && canWrite(ledger.role)) { %>
         <button id="aiTopBtn" class="btn btn-sm btn-icon" type="button" title="AI 记账助手" aria-label="AI 记账助手"><svg class="icon sm"><use href="#i-bot"></use></svg></button>
       <% } %>
@@ -157,7 +160,7 @@
 <nav class="mobile-nav">
   <a href="/" class="<%= activeNav === 'home' ? 'active' : '' %>"><svg class="icon"><use href="#i-house"></use></svg>总览</a>
   <a href="/transactions" class="<%= activeNav === 'transactions' ? 'active' : '' %>"><svg class="icon"><use href="#i-list"></use></svg>明细</a>
-  <a href="/transactions/new" class="fab"><svg class="icon"><use href="#i-plus"></use></svg></a>
+  <a href="<%= quickHref %>" class="fab" aria-label="<%= quickLabel %>"><svg class="icon"><use href="#i-plus"></use></svg></a>
   <a href="/reports" class="<%= activeNav === 'reports' ? 'active' : '' %>"><svg class="icon"><use href="#i-chart-column"></use></svg>报表</a>
   <a href="/ai" class="<%= activeNav === 'ai' ? 'active' : '' %>"><svg class="icon"><use href="#i-bot"></use></svg>AI</a>
 </nav>

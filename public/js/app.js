@@ -1390,7 +1390,7 @@
     initDatePickers();
     initCurrencySymbol();
     enhanceSelects();
-    // 记一笔/编辑页本身就是记账界面，AI 悬浮球会遮挡底部按钮，不出现
-    if ($('#txn-form')) { const f = $('#aiFab'); if (f) f.remove(); }
+    // 记一笔/编辑/快记本身就是记账界面，AI 悬浮球会遮挡金额与保存按钮，不出现
+    if ($('#txn-form') || $('#quick-form')) { const f = $('#aiFab'); if (f) f.remove(); }
   });
 })();

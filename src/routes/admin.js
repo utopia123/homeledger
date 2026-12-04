@@ -211,6 +211,15 @@ router.get('/theme/:mode', auth.requireLogin, (req, res) => {
   res.redirect(req.get('referer') || '/');
 });
 
+/** 简洁版开关（个人级界面偏好，非站点设置，任何登录用户可切换） */
+router.post('/settings/simple-mode', auth.requireLogin, (req, res) => {
+  const on = String(req.body.enabled) === '1' ? 1 : 0;
+  run('UPDATE users SET simple_mode = ? WHERE id = ?', on, req.session.userId);
+  res.flash('success', on ? '已开启简洁版：底部中间的大加号直接进「快记」' : '已关闭简洁版，恢复完整记账表单');
+  const back = String(req.body.back || '');
+  res.redirect(back.startsWith('/') && !back.startsWith('//') ? back : '/settings#account');
+});
+
 router.post('/settings/ai', auth.requireLogin, require('../lib/auth').requireAdmin, async (req, res) => {
   const keys = ['ai.enabled', 'ai.base_url', 'ai.api_key', 'ai.model', 'ai.vision', 'ai.timeout_ms', 'ai.auto_save'];
   const before = ai.getAiConfig();

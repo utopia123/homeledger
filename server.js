@@ -182,6 +182,7 @@ app.get('/healthz', (req, res) => res.json({ ok: true, app: 'homeledger', time: 
 app.use('/', require('./src/routes/auth'));
 app.use('/', require('./src/routes/dashboard'));
 app.use('/transactions', require('./src/routes/transactions'));
+app.use('/', require('./src/routes/quick'));
 app.use('/', require('./src/routes/accounts'));
 app.use('/', require('./src/routes/planning'));
 app.use('/', require('./src/routes/subscriptions'));

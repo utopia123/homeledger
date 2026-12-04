@@ -20,6 +20,7 @@ const SUITES = [
   'verify-subscriptions.js',
   'verify-budgets.js',
   'verify-txn-detail.js',
+  'verify-quick.js',
 ];
 
 function healthz(timeoutMs) {
