@@ -111,7 +111,9 @@ const fabHref = (html) => {
   r = await req('GET', '/quick');
   check('快记页渲染成功', r.status === 200, `HTTP ${r.status}`);
   const cats = r.text.match(/class="q-cat" data-id="(\d+)"/g) || [];
-  check('快记页大类不精简（支出 20 个全显示）', cats.length === 20, `实际 ${cats.length} 个`);
+  check('简洁版下大类精简为 12 个', cats.length === 12, `实际 ${cats.length} 个`);
+  check('被裁掉的低频类不出现（保险）', !/class="cn">保险</.test(r.text));
+  check('保留高频类（交通/医疗健康/育儿）', /class="cn">交通</.test(r.text) && /class="cn">医疗健康</.test(r.text) && /class="cn">育儿</.test(r.text));
   check('记账区常驻（金额与保存不依赖先选分类）', r.text.includes('id="q-bottom"') && !/id="q-bottom"[^>]*is-hidden/.test(r.text));
   const r2 = await req('GET', '/quick?ui=2');
   check('交互方案可切换（ui=2 抽屉）', r2.status === 200 && r2.text.includes('data-ui="2"'), `HTTP ${r2.status}`);
@@ -122,6 +124,12 @@ const fabHref = (html) => {
   const csrf = csrfOf(r.text);
   const bad = await req('POST', '/quick', { form: { _csrf: csrf, type: 'expense', category_id: jt[1], amount: '' } });
   check('金额为空被拒（跳回快记页）', bad.status === 302, `HTTP ${bad.status}`);
+
+  // 分类必填：不选分类不能让流水落库（否则明细分类列空白、报表归「未分类」）
+  const noCat = await req('POST', '/quick', { form: { _csrf: csrf, type: 'expense', category_id: '', amount: '6.60', note: '无分类应被拒' } });
+  check('不选分类被拒', noCat.status === 302, `HTTP ${noCat.status}`);
+  const listAfter = await req('GET', '/transactions');
+  check('无分类那笔没有落库', !listAfter.text.includes('无分类应被拒'));
 
   const ok = await req('POST', '/quick', {
     form: { _csrf: csrf, type: 'expense', category_id: jt[1], amount: '8.80', txn_date: '', note: '快记E2E' },
@@ -143,6 +151,9 @@ const fabHref = (html) => {
   check('关闭简洁版返回跳转', off.status === 302, `HTTP ${off.status}`);
   r = await req('GET', '/');
   check('关闭后加号恢复完整表单', fabHref(r.text) === '/transactions/new', fabHref(r.text));
+  r = await req('GET', '/quick');
+  const fullCats = r.text.match(/class="q-cat" data-id="(\d+)"/g) || [];
+  check('关闭简洁版后快记页恢复 20 类（只影响入口，不动数据）', fullCats.length === 20, `实际 ${fullCats.length} 个`);
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败\n`);
   try { fs.rmSync(QUICK_DATA_DIR, { recursive: true, force: true }); } catch { /* ignore */ }

@@ -81,6 +81,8 @@ router.get('/', auth.requireLogin, (req, res) => {
   const form = fd.txFormData(ledgerId, req.session.userId);
   res.render('transactions', {
     title: '账单明细', activeNav: 'transactions',
+    // 列表右侧每行有编辑/删除按钮，AI 悬浮球压住最后一个删除键，本页不显示
+    hideAiFab: true,
     f, result, groups: txn.groupByDate(result.rows), form,
     totalPages: result.pages,
   });

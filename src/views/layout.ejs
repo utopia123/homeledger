@@ -147,7 +147,7 @@
     </header>
 
     <div class="content">
-      <% if (flash) { %>
+      <% if (flash && !(typeof hideFlowFlash !== 'undefined' && hideFlowFlash)) { %>
         <div class="flash <%= flash.type %>"><span><%= flash.message %></span></div>
       <% } %>
       <%- body %>
@@ -165,7 +165,8 @@
   <a href="/ai" class="<%= activeNav === 'ai' ? 'active' : '' %>"><svg class="icon"><use href="#i-bot"></use></svg>AI</a>
 </nav>
 
-<% if (ledger && canWrite(ledger.role)) { %>
+<%# 明细列表页右侧是每行的编辑/删除按钮，悬浮球会压住最后一个，该页不渲染 %>
+<% if (ledger && canWrite(ledger.role) && !(typeof hideAiFab !== 'undefined' && hideAiFab)) { %>
 <button id="aiFab" class="ai-fab" type="button" title="AI 记账助手" aria-label="AI 记账助手"><svg class="icon"><use href="#i-bot"></use></svg></button>
 <section id="aiPanel" class="ai-panel hidden" aria-label="AI 记账助手">
   <header class="ai-head">

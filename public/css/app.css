@@ -758,6 +758,20 @@ a.chip:hover { border-color: var(--primary); color: var(--primary); background: 
 /* 两步式：未选分类时底部记账区不出现 */
 .quick-bottom.is-hidden { display: none; }
 .quick-tip { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
+/* 没选分类就点保存：把分类区抖一下，提示先选 */
+#stage-root.need-pick .quick-grid {
+  box-shadow: 0 0 0 2px var(--warn) inset;
+  border-radius: 12px;
+  animation: pickPulse .45s ease;
+}
+@keyframes pickPulse {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* 简洁版裁剪提示：低调一行，不抢分类的注意力 */
+.quick-trim { margin-top: 10px; font-size: 11.5px; line-height: 1.5; color: var(--faint); text-align: center; }
 /* 快记页本身就是记账界面：隐藏底部凸起的加号，避免压住「记下这笔」 */
 .is-quick .mobile-nav .fab { display: none; }
 .is-quick .quick-wrap { bottom: calc(58px + env(safe-area-inset-bottom)); }
@@ -809,6 +823,9 @@ a.chip:hover { border-color: var(--primary); color: var(--primary); background: 
 /* 方案 3（定稿）：选中后大类折叠成一条「已选 · 换分类」，小类在下面 */
 .quick-wrap[data-ui="3"] #stage-root .quick-tip { display: none; }
 .quick-wrap[data-ui="3"] .sub-back { display: none; }
+/* 折叠条上已经写了「餐饮」，小类区再写一遍标题是重复的，去掉只留右侧提示 */
+.quick-wrap[data-ui="3"] #q-sub-title { display: none; }
+.quick-wrap[data-ui="3"] .sub-head { justify-content: flex-end; }
 #stage-root.folded { display: none; }
 
 .q-picked {
@@ -866,7 +883,9 @@ a.chip:hover { border-color: var(--primary); color: var(--primary); background: 
     display: flex; flex-direction: column;
   }
   .quick-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .quick-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .quick-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+  /* 分类少的时候（简洁版 12 个）上下留白对称，不要全堆在顶部留一大块空 */
+  .quick-stage-inner { margin-block: auto; width: 100%; }
   .quick-scroll .quick-block { margin-bottom: 0; }
   .quick-bottom {
     flex: 0 0 auto; padding-top: 6px; background: var(--bg); position: relative;

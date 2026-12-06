@@ -2,6 +2,7 @@
   var accs = form.accounts || [];
   var defaultAcc = defaultAccountId || (accs[0] ? accs[0].id : '');
   var roots = tree || [];
+  var trimmed = trimmedCount || 0;
   var ui = (typeof uiVariant !== 'undefined' && uiVariant) ? String(uiVariant) : '1';
 %>
 <div class="quick-wrap" data-ui="<%= ui %>">
@@ -27,6 +28,7 @@
 
     <%# 中区：大类页 / 小类页，按 ui 方案切换显示方式 %>
     <div class="quick-scroll" id="q-stage">
+      <div class="quick-stage-inner">
       <div class="quick-block" id="stage-root">
         <div class="quick-label">选分类<span class="quick-hint">点大类，再选细分（也可以不选）</span></div>
         <div class="quick-grid" id="q-grid">
@@ -38,6 +40,9 @@
           <% }); %>
         </div>
         <div class="quick-tip" id="q-tip">先点一个大类；细分不选也行，会直接记到大类</div>
+        <% if (trimmed) { %>
+          <div class="quick-trim">已隐藏 <%= trimmed %> 个低频分类（保险、宠物、旅行等），要记这些请点右上角「完整表单」</div>
+        <% } %>
       </div>
 
       <%# 选中大类后：大类折叠，这里显示「已选哪个」，点一下可重新展开 %>
@@ -65,6 +70,7 @@
             </div>
           <% }); %>
         </div>
+      </div>
       </div>
     </div>
 
@@ -159,7 +165,17 @@
       stage.scrollTop = 0;
     }
     if (ui === '4') setStep(2);
-    if (amount) setTimeout(function () { amount.focus(); }, 80);
+    // 注意：这里故意不 focus 金额。选分类时弹键盘会挡住分类区，
+    // 用户想「先填金额/备注，最后选分类」，选分类的过程不该抢焦点。
+    blurActive();
+  }
+
+  /** 收起键盘：选分类时把仍聚焦的输入框失焦 */
+  function blurActive() {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) {
+      el.blur();
+    }
   }
 
   /** 方案 4 的步骤条 */
@@ -184,11 +200,13 @@
 
   cats.forEach(function (btn) {
     btn.addEventListener('click', function () {
+      blurActive();
       showSub(btn.dataset.id, btn.dataset.name || btn.querySelector('.cn').textContent, (btn.querySelector('.ci') || {}).textContent);
     });
   });
 
-  // 「换分类」：把大类重新展开，收起小类
+  // 「换分类」：把大类重新展开，收起小类，并清掉上一次的选择
+  // （不清的话会出现「幽灵分类」：界面已经回到大类列表，保存却记到刚才那个类）
   var picked = document.getElementById('q-picked');
   var pickedIco = document.getElementById('q-picked-ico');
   var pickedName = document.getElementById('q-picked-name');
@@ -201,26 +219,53 @@
       stageSub.classList.remove('as-sheet');
       if (mask) mask.classList.remove('on');
       stage.scrollTop = 0;
+      clearPick();
       if (ui === '4') setStep(1);
     });
+  }
+
+  /** 清空分类选择（值 + 高亮） */
+  function clearPick() {
+    currentRoot = null;
+    hidden.value = '';
+    cats.forEach(function (b) { b.classList.remove('on'); });
+    document.querySelectorAll('.q-sub').forEach(function (b) { b.classList.remove('on'); });
   }
 
   var back = document.getElementById('q-back');
   if (back) back.addEventListener('click', backToRoot);
 
-  // 点细分：记到子类，并把选中态标出来
+  // 点细分：记到子类，并把选中态标出来（同样不抢焦点，键盘保持收起）
   document.querySelectorAll('.q-sub').forEach(function (b) {
     b.addEventListener('click', function () {
+      blurActive();
       var group = b.closest('.sub-group');
       group.querySelectorAll('.q-sub').forEach(function (x) { x.classList.toggle('on', x === b); });
       hidden.value = b.dataset.id;
-      if (ui === '2') backToRoot();            // 抽屉：选完自动收起，直接填金额
-      if (amount && !amount.value) amount.focus();
+      if (ui === '2') backToRoot();            // 抽屉：选完自动收起
     });
   });
 
   // 抽屉遮罩：点一下收起（保留大类选择）
   if (mask) mask.addEventListener('click', backToRoot);
+
+  /* 提交前：分类必填 + 防重复提交 */
+  var submitting = false;
+  form.addEventListener('submit', function (e) {
+    if (!hidden.value) {
+      e.preventDefault();
+      if (window.hlToast) window.hlToast('先点一个分类，再点「记下这笔」', 'warn');
+      stage.scrollTop = 0;
+      stageRoot.classList.remove('folded');
+      stageRoot.classList.add('need-pick');
+      setTimeout(function () { stageRoot.classList.remove('need-pick'); }, 1200);
+      return;
+    }
+    if (submitting) { e.preventDefault(); return; }
+    submitting = true;
+    var btn = document.getElementById('q-save');
+    if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+  });
 
   if (amount) {
     amount.addEventListener('input', function () {
@@ -250,3 +295,16 @@
   }
 })();
 </script>
+
+<%# 保存后的「已记账」提示：快记页是固定布局，走浮层 toast，不能塞进文档流 %>
+<% if (typeof flash !== 'undefined' && flash) { %>
+<script>
+(function () {
+  var msg = <%- JSON.stringify(flash.message) %>;
+  var type = <%- JSON.stringify(flash.type || 'success') %>;
+  function show() { if (window.hlToast) window.hlToast(msg, type); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+  else show();
+})();
+</script>
+<% } %>
