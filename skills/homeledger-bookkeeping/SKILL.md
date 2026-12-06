@@ -1,18 +1,46 @@
 ---
 name: homeledger-bookkeeping
-description: 家账簿（HomeLedger）自动记账。当用户发送账单截图、支付记录截图或口述消费（如"午饭花了 35"）时，调用家账簿开放 API 自动记账并汇报结果。适用于 Hermes Agent、OpenClaw / PicoClaw、Claude Code 等支持 SKILL.md（agentskills.io 标准）的 AI 助手。
+description: 家账簿（HomeLedger）自动记账。当用户发送账单截图、支付记录截图或口述消费（如"午饭花了 35"）时，调用家账簿开放 API 自动记账并汇报结果。适用于 Hermes Agent、OpenClaw / PicoClaw、Claude Code、腾讯马维斯（Marvis，含 NAS 版）等支持 SKILL.md（agentskills.io 标准）的 AI 助手。
 ---
 
 # 家账簿自动记账技能
 
 ## 前置配置
 
-需要两个环境变量（技能环境变量、助手配置文件或对话中告知均可）：
+两个值必须配好，缺一个就先问用户，不要猜：
 
-- `HOMELEDGER_URL`：家账簿地址，例如 `http://<NAS_IP>:5111`（NAS 局域网内可达）
-- `HOMELEDGER_TOKEN`：API 令牌，在家账簿「设置 → 开放 API」中生成（`hl_` 开头）
+- `HOMELEDGER_URL`：家账簿地址，例如 `http://<NAS_IP>:5111`（末尾不带 `/`）
+- `HOMELEDGER_TOKEN`：API 令牌，在家账簿「设置 → 开放 API」中生成（`hl_` 开头，只显示一次）
 
-两个变量缺一个时，先向用户询问，不要猜。
+### 配置放在哪（按优先级）
+
+1. **`config.env`**（推荐，放在技能目录下，和 SKILL.md 同级）：
+   ```
+   HOMELEDGER_URL=http://192.168.9.41:5111
+   HOMELEDGER_TOKEN=hl_xxxxx
+   ```
+   从 `config.env.example` 复制一份改就行。
+2. **`config.json`**（同级目录）：`{"url":"http://…:5111","token":"hl_xxxxx"}` —— 也能读，但 `config.env` 更直接。
+3. **环境变量**：助手平台自带环境变量配置时用它。
+4. 以上都没有 → 直接问用户，**不要编一个地址或令牌**。
+
+### 每条命令前先加载配置
+
+```bash
+cd "<技能目录>" && . ./scripts/env.sh
+```
+
+`env.sh` 会从当前目录向上找 `config.env` / `config.json`，把两个变量导出到当前 shell；
+同一 shell 内只需执行一次，之后所有 `curl` 命令照抄即可。
+
+**快速自检**（配置对不对，一跑就知道）：
+
+```bash
+cd "<技能目录>" && . ./scripts/env.sh && curl -sS "$HOMELEDGER_URL/api/open/ping" \
+  -H "Authorization: Bearer $HOMELEDGER_TOKEN"
+```
+返回 `{"ok":true,...}` 才算配好；`令牌无效` 或 `Failed to connect` 就按文末排错表处理。
+
 
 ## 工作流程
 
@@ -75,6 +103,14 @@ curl -sS -X POST "$HOMELEDGER_URL/api/open/transactions" \
 - `amount`：元（小数）；`category`：分类名，如"餐饮"、"交通/打车"（父/子分类）
 - `account`：支付账户名，不存在会自动创建并在响应 `accounts_created` 里提示
 - `date`：`YYYY-MM-DD`，缺省为今天
+
+**账户不能省**：不传 `account` 会返回 `{"error":"请选择账户"}`。用户没说用哪个账户时，
+先取一次账户列表，用第一个未归档账户，不要为了省一步就自己编一个名字：
+
+```bash
+curl -sS "$HOMELEDGER_URL/api/open/accounts" -H "Authorization: Bearer $HOMELEDGER_TOKEN"
+# 取 accounts[] 里 is_archived=false 的第一个，把它的 name 填进上面 POST 的 account
+```
 
 ### 3. 查询连通性与最近记录
 
@@ -151,3 +187,15 @@ curl -sS "$HOMELEDGER_URL/api/open/transactions/recent?limit=10" -H "Authorizati
 
 **「获取可用模型」**在家账簿「设置 → AI 记账」的模型名称旁边：读取该接口的模型清单，
 能读图的标 ✅，选中即自动填入并联动勾选视觉开关。模型名也可以手动填写，不限于清单。
+
+## 常见错误排查
+
+| 现象 | 原因 | 怎么办 |
+| --- | --- | --- |
+| `. env.sh` 提示「配置缺失」 | 没建 `config.env`，环境变量也没设 | 复制 `config.env.example` 为 `config.env`，填地址和令牌 |
+| `401` / `{"error":"令牌无效或已吊销"}` | 令牌抄错、过期或被吊销 | 回「设置 → 开放 API」重新生成，注意 `hl_` 前缀别丢 |
+| `Failed to connect` / `Connection refused` | 地址错，或家账簿容器没启动 | 先 `ping <NAS_IP>`；确认容器在跑；地址末尾不要带 `/` |
+| 容器内访问 `127.0.0.1:5111` 不通 | 马维斯/助手跑在另一个容器，`127.0.0.1` 指向它自己 | 换成 NAS 局域网 IP，或 `http://host.docker.internal:5111` |
+| `{"error":"请选择账户"}` | 账本里没有账户 | 先在网页「账户管理」建一个，或请求里带上 `account` |
+| `429` / `10 次/分钟` | `/ai/bill` 有频控 | 稍等再试；批量记账改用 `/transactions` 逐条 |
+| 中文变乱码 | 脚本文件存成了 CRLF | 用 LF 换行保存（`dos2unix` 或编辑器里切 LF） |
