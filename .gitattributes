@@ -1,0 +1,2 @@
+# Shell 脚本必须用 LF，否则在 NAS 上 sh 会报 bad interpreter / 语法错误
+*.sh text eol=lf
