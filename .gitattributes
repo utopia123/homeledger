@@ -1,4 +1,6 @@
 # Shell 脚本必须用 LF，否则在 NAS 上 sh 会报 bad interpreter / 语法错误
 *.sh text eol=lf
+# 配置模板也被 shell source，CRLF 会让变量值末尾带 \r
+config.env* text eol=lf
 # 这个文件本身也用 LF，避免每行末尾带 \r 导致规则匹配失效
 .gitattributes text eol=lf
