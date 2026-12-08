@@ -31,7 +31,7 @@
       <div class="quick-stage-inner">
       <div class="quick-block" id="stage-root">
         <div class="quick-label">选分类<span class="quick-hint">点大类，再选细分（也可以不选）</span></div>
-        <div class="quick-grid" id="q-grid">
+        <div class="quick-grid<%= trimmed ? ' is-4col' : '' %>" id="q-grid">
           <% roots.forEach(function(root){ %>
             <button type="button" class="q-cat" data-id="<%= root.id %>" data-name="<%= root.name %>">
               <span class="ci"><%= root.icon %></span>

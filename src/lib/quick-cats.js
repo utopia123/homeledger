@@ -27,10 +27,15 @@ function trim(tree, kind) {
   const keep = KEEP[kind] || [];
   const picked = [];
   const rest = [];
+  const seen = {};
   list.forEach(function (r) {
+    // 同名分类只留第一个：系统分类和用户自建分类可能重名（如两个「餐饮」），
+    // 直接按名字匹配会让快记页出现两个一模一样的按钮
+    if (seen[r.name]) return;
+    seen[r.name] = true;
     (keep.indexOf(r.name) >= 0 ? picked : rest).push(r);
   });
-  const target = Math.min(keep.length || list.length, list.length);
+  const target = Math.min(keep.length || list.length, picked.length + rest.length);
   while (picked.length < target && rest.length) picked.push(rest.shift());
   // 按原树顺序输出，避免白名单顺序覆盖用户自定义排序
   return picked.sort(function (a, b) {
