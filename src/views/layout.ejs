@@ -9,7 +9,8 @@
 <title><%= title ? title + ' · ' + siteName : siteName %></title>
 <link rel="stylesheet" href="/static/css/app.css?v=<%= assetV.css %>">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d6df5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 5v14H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2Z'/><path d='M8 3v18'/><path d='M13 8h3'/><path d='M13 12h3'/></svg>">
+<link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
 </head>
 <body class="<%= typeof bodyClass === 'undefined' ? '' : bodyClass %>">
 <%- include('partials/icons') %>
@@ -20,7 +21,7 @@
 
   <aside class="sidebar" id="sidebarNav">
     <div class="brand">
-      <div class="brand-logo"><svg class="icon"><use href="#i-wallet"></use></svg></div>
+      <div class="brand-logo has-img"><img src="/static/icons/icon.svg" alt=""></div>
       <div><%= siteName %></div>
       <button class="nav-drawer-close" id="navDrawerClose" type="button" aria-label="关闭菜单">
         <svg class="icon"><use href="#i-x"></use></svg>

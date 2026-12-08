@@ -8,13 +8,14 @@
 <title><%= title ? title + ' · ' + siteName : siteName %></title>
 <link rel="stylesheet" href="/static/css/app.css?v=<%= typeof assetV !== 'undefined' ? assetV.css : '' %>">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📒</text></svg>">
+<link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
 </head>
 <body>
 <div class="auth-wrap">
   <div class="auth-card">
     <div class="auth-brand">
-      <div class="brand-logo">📒</div>
+      <div class="brand-logo has-img"><img src="/static/icons/icon.svg" alt=""></div>
       <div>
         <b><%= siteName %></b>
         <span>自托管 · 全类型记账 · AI 截图自动记账</span>

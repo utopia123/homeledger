@@ -208,6 +208,9 @@ svg { vertical-align: middle; }
   box-shadow: 0 4px 12px -4px rgba(61, 109, 245, .65), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
 .brand-logo .icon { width: 19px; height: 19px; }
+/* 用真实应用图标当品牌角标：去掉渐变底，避免盖住柚子 */
+.brand-logo.has-img { background: none; box-shadow: none; overflow: hidden; }
+.brand-logo.has-img img { width: 100%; height: 100%; display: block; border-radius: inherit; }
 
 .ledger-switch {
   margin: 0 4px 12px; padding: 8px 10px;
