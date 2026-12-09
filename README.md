@@ -1,4 +1,10 @@
-# 📒 家账簿 HomeLedger（utopia123 维护版）
+<p>
+  <img src="public/icons/icon-512.png" width="76" height="76" alt="家账簿图标：柚子切面">
+</p>
+
+# 家账簿 HomeLedger（utopia123 维护版）
+
+> 图标是一颗柚子——取自家里孩子的名字。瓣是分类，中心是钱。
 
 > 本仓库 fork 自 [Panda-995/homeledger](https://github.com/Panda-995/homeledger)（维护版），后者 fork 自 [sucraft-hub/homeledger](https://github.com/sucraft-hub/homeledger)（原版，作者 [@蘇先生](https://github.com/sucraft-hub)）。感谢原作者與上游维护者的工作——本仓库在此基础上持续增强：全新 UI/移动端适配、开放 API 全量开放、AI 助手接入、大量安全与功能修复。上游有价值的更新也会酌情同步。
 
@@ -13,6 +19,8 @@
 - 全新设计体系：设计令牌 + 浅色/深色双主题、Lucide 线条图标（内联 sprite）、统一的卡片/按钮/表单/页签/翻页样式
 - 原生控件全部替换为项目风格组件：自定义下拉框（图标列 + 说明副文本）、日期/月份选择器（今天/本月快捷、年份月份点选直达、翻月不误关）、确认弹窗（移动端底部弹层）、文件上传按钮
 - 移动端完整适配：汉堡抽屉 + 底部导航 + 底部弹层、触控目标加大、筛选/页签横滚、横屏与平板（触屏设备宽视口同样走移动布局）；全站 22 页手机/桌面双视口零横向溢出
+- **简洁版快记**：底部大加号直达快记页，分类精简为 12 个高频大类（4 列大格子），金额 → 分类 → 备注三步记完；完整表单/明细/报表仍是全量分类
+- 应用图标：柚子切面（瓣对应分类），manifest / apple-touch-icon / favicon 全套，安卓与 iPhone 加到桌面即显示
 - 日历页热力图配色、报表图表、月份选择器等均对齐统一视觉
 
 **⚙️ 功能增强**
@@ -27,7 +35,7 @@
 **🔒 安全与工程质量**
 
 - 累计 90+ 项修复：存储型 XSS、CSRF、越权（IDOR）、SSRF、会话与邀请码、时区、备份一致性、统计口径等
-- 回归测试体系：10 套件 311 断言（关于页/设置管理/AI 对话/AI 识别/附件/模型列表/订阅/预算/明细/快记）+ 静态自检，CI 测试门禁通过后才构建镜像
+- 回归测试体系：10 套件 318 断言（关于页/设置管理/AI 对话/AI 识别/附件/模型列表/订阅/预算/明细/快记）+ 静态自检（含应用图标齐全性），CI 测试门禁通过后才构建镜像
 - 双架构镜像（amd64 / arm64）随 tag 自动发布
 
 ## 🚀 快速开始
@@ -60,13 +68,17 @@ docker compose up -d
 
 - **升级**：`docker compose pull && docker compose up -d`（数据在 `./data`，升级不丢账）
 - **手机访问**：同一局域网浏览器直接打开，已完整适配移动端
-- 其他部署方式（源码运行 / 飞牛 fnOS 应用包）见源仓库文档，同样适用
+- **源码运行**：`DATA_DIR=./data node server.js`（Node ≥ 22，零原生依赖）
 
-## 🗣️ AI 助手自动记账（Hermes / OpenClaw）
+## 🗣️ AI 助手自动记账（马维斯 / Hermes / OpenClaw）
 
 1. 「设置 → 开放 API」生成令牌（`hl_` 开头，明文只展示一次）
-2. Hermes：把 `skills/homeledger-bookkeeping/` 复制到 `~/.hermes/skills/`；OpenClaw/PicoClaw：用 `openclaw-skill/homeledger-bookkeeping/`
-3. 技能读 `HOMELEDGER_URL` 与 `HOMELEDGER_TOKEN` 两个环境变量，之后发截图或说"午饭 35"即可自动记账
+2. 把技能包 `skills/homeledger-bookkeeping/` 交给助手：
+   - **腾讯马维斯（含 NAS 版）**：马维斯里「我的技能 → 导入技能」，选这个文件夹
+   - **Hermes Agent**：复制到 `~/.hermes/skills/`
+   - **OpenClaw / PicoClaw**：用 `openclaw-skill/homeledger-bookkeeping/`
+3. 配置：把技能目录里的 `config.env.example` 复制成 `config.env`，填两行（地址 + 令牌）；也可改用同名环境变量
+4. 之后发截图、或直接说「记账 午饭 12」即可自动记账
 
 AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSeek、本地 Ollama 均可），在「设置 → AI 记账」中配置。
 
@@ -155,7 +167,7 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 ### v1.9.1（2026-11-27）
 
 - 🏷️ **仓库与维护者身份切换为 `utopia123/homeledger`**：关于页反馈入口、作者/维护者署名、提 Issue 链接全部指向本仓库；保留原项目（sucraft-hub/homeledger，作者蘇先生）与上游 fork 的署名
-- 🐳 **镜像地址改为 `ghcr.io/utopia123/homeledger`**（加速中转 `ghcr.milu.moe/utopia123/homeledger`）；飞牛 fpk 的 maintainer / distributor 元数据同步更新
+- 🐳 **镜像地址改为 `ghcr.io/utopia123/homeledger`**（加速中转 `ghcr.milu.moe/utopia123/homeledger`）
 - ⚠️ 镜像由 GitHub Actions 在推送 `v*` tag 时构建，**fork 仓库首次需在 Actions 页面手动启用工作流**；镜像构建完成前，compose 里的新镜像地址拉不到
 
 ### v1.9.0（2026-11-24）
@@ -276,7 +288,6 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 
 - 🏷️ 关于页与项目署名切换为 fork 身份：提需求 / 报 Bug 指向本仓库，维护者标注为 fork 维护者
 - 📎 运行环境注明源仓库（sucraft-hub/homeledger，作者蘇先生）链接，保留 AI 辅助生成声明
-- 📦 飞牛 fpk 打包元数据同步更新
 
 ### v1.6.0（2026-10-04）
 
@@ -337,7 +348,7 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 
 ### v1.0.0（2026-09-25）
 
-- 首个公开发布版本（源仓库）：核心记账、预算、借贷、订阅、AI 记账、开放 API、飞牛应用包
+- 首个公开发布版本（源仓库）：核心记账、预算、借贷、订阅、AI 记账、开放 API
 
 ---
 

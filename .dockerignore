@@ -11,13 +11,11 @@ data-verify-*
 .screenshots
 dist
 .tmp
-*.fpk
 ui-*.png
 *-out.txt
 _cc.txt
 # 非运行时必需目录
 test
-packaging
 .github
 skills
 openclaw-skill

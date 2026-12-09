@@ -29,12 +29,14 @@ const APP = {
 
 /** 功能亮点（关于页卡片） */
 const FEATURES = [
+  { ico: '🍊', title: '简洁版快记', desc: '底部大加号直达，分类只留 12 个高频大类，三步记完一笔' },
   { ico: '🤖', title: 'AI 智能记账', desc: '发一句「午饭 35 元」或一张账单截图，自动识别并入库' },
   { ico: '🧾', title: '订阅扣费', desc: '管理软件/网站的每月自动扣费，月均与年化成本一目了然' },
   { ico: '🎯', title: '预算与目标', desc: '分类预算超支预警，储蓄目标进度可视' },
   { ico: '🤝', title: '借贷台账', desc: '人情往来、借入借出，到期自动提醒' },
   { ico: '📥', title: '账单导入', desc: '支持微信、支付宝账单 CSV 一键导入并自动分类' },
-  { ico: '🔌', title: '开放 API', desc: '令牌鉴权的 REST API，小龙虾 / 脚本 / 自动化随手接' },
+  { ico: '🔌', title: '开放 API', desc: '令牌鉴权的 REST API，马维斯 / 小龙虾 / 脚本随手接' },
+  { ico: '👪', title: '家庭共享', desc: '一个账本多人记账，成员分角色，谁记的账一目了然' },
 ];
 
 /**
@@ -174,7 +176,7 @@ const CHANGELOG = [
     tag: '',
     items: [
       '仓库与维护者身份切换为 utopia123/homeledger：关于页的反馈入口、作者与维护者署名、提 Issue 链接全部指向本仓库；保留原项目（sucraft-hub/homeledger，作者蘇先生）与上游 fork 的署名',
-      'Docker 镜像地址同步改为 ghcr.io/utopia123/homeledger（加速中转 ghcr.milu.moe/utopia123/homeledger）；飞牛 fpk 打包的 maintainer / distributor 元数据一并更新',
+      'Docker 镜像地址同步改为 ghcr.io/utopia123/homeledger（加速中转 ghcr.milu.moe/utopia123/homeledger）',
       '注意：镜像由 GitHub Actions 在推送 v* tag 时构建；fork 仓库首次需要在 Actions 页手动启用工作流',
     ],
   },
@@ -362,7 +364,6 @@ const CHANGELOG = [
     items: [
       '关于页与项目署名切换为 fork 身份：提需求 / 报 Bug 指向本仓库，维护者与运行环境信息标注为 fork 维护者',
       '保留源仓库（sucraft-hub/homeledger，作者蘇先生）链接与 AI 辅助声明',
-      '飞牛 fpk 打包元数据同步更新',
     ],
   },
   {
@@ -457,7 +458,7 @@ const CHANGELOG = [
       '权限收紧：令牌跟随成员关系、读写角色分层、每令牌频控、AI 密钥永不外发',
       '订阅管理页外链白名单（阻断 javascript: 存储型 XSS）；图表颜色渲染下沉白名单校验',
       '修复：余额调整方向、批量删除/报销事务、备份快照一致性、周期账单自动记账失效、订阅改价被吞等',
-      '部署：镜像构建加测试门禁、依赖锁定可复现、fpk 打包修复',
+      '部署：镜像构建加测试门禁、依赖锁定可复现',
     ],
   },
   {
@@ -471,7 +472,6 @@ const CHANGELOG = [
       '开放 API：令牌鉴权 REST 接口，支持小龙虾 / 脚本 / 自动化接入',
       '顶栏用户菜单：头像上传与用户名修改，审计日志中文化',
       '「关于」页：产品介绍、功能亮点、版本日志、隐私声明一站呈现',
-      '飞牛 fnOS fpk 应用包，桌面内嵌运行',
     ],
   },
 ];
@@ -481,7 +481,6 @@ const TECH = [
   { name: 'Node.js ≥ 22', desc: '零原生依赖，纯 JS 单进程' },
   { name: 'SQLite', desc: 'node:sqlite 内置驱动，数据自持' },
   { name: 'EJS SSR', desc: '服务端渲染，低带宽也流畅' },
-  { name: '飞牛 fnOS', desc: 'fpk 应用包，桌面内嵌运行' },
 ];
 
 /**

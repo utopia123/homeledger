@@ -22,8 +22,7 @@ services:
       # 开放自助注册默认关闭（安全默认）；需要开放时改为 true
       ALLOW_REGISTER: "${ALLOW_REGISTER:-false}"
     volumes:
-      # 飞牛 NAS：把左侧换成你自己的共享文件夹路径，例如
-      #   /vol1/1000/docker/homeledger/data
+      # 把左侧换成你自己的共享文件夹路径（绿联 NAS 示例：/volume1/docker/homeledger/data）
       - ./data:/data
 
 # 说明：

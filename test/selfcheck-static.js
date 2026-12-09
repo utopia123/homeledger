@@ -26,7 +26,7 @@ const jsFiles = [];
 function walk(dir, depth) {
   if (depth > 3) return;
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (f.name === 'node_modules' || f.name.startsWith('data') || f.name === 'dist' || f.name === 'fpk-work') continue;
+    if (f.name === 'node_modules' || f.name.startsWith('data') || f.name === 'dist') continue;
     const p = path.join(dir, f.name);
     if (f.isDirectory()) walk(p, depth + 1);
     else if (f.name.endsWith('.js')) jsFiles.push(p);
@@ -63,7 +63,7 @@ ok('根目录无遗留临时文件', leftovers.length === 0, leftovers.join(', '
 
 // 7) 静态资源与数据目录约定
 ok('public/css/app.css 与 public/js/app.js 存在', fs.existsSync(path.join(ROOT, 'public/css/app.css')) && fs.existsSync(path.join(ROOT, 'public/js/app.js')));
-ok('fpk 打包脚本存在', fs.existsSync(path.join(ROOT, 'packaging/fpk/make-fpk.py')));
+ok('应用图标齐全（svg + 192/512 + apple-touch）', ['public/icons/icon.svg', 'public/icons/icon-192.png', 'public/icons/icon-512.png', 'public/icons/apple-touch-icon.png'].every((p) => fs.existsSync(path.join(ROOT, p))));
 
 console.log(out.join('\n'));
 const fails = out.filter((l) => l.startsWith('FAIL')).length;

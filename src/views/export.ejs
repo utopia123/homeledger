@@ -68,8 +68,8 @@
 <div class="card">
   <div class="card-head"><h2>NAS 部署与备份建议</h2></div>
   <div class="small" style="line-height:2">
-    <div>1. 用 Docker Compose 部署时把 <span class="mono">./data</span> 挂到 NAS 的共享文件夹，例如 <span class="mono">/vol1/1000/docker/homeledger/data</span></div>
-    <div>2. 在飞牛 NAS 的「备份/快照」里对这个目录设置定时任务，例如每天凌晨 3 点</div>
+    <div>1. 用 Docker Compose 部署时把 <span class="mono">./data</span> 挂到 NAS 的共享文件夹，例如 <span class="mono">/volume1/docker/homeledger/data</span></div>
+    <div>2. 在 NAS 的「备份 / 快照」里对这个目录设置定时任务，例如每天凌晨 3 点</div>
     <div>3. 需要迁移时，把整个 <span class="mono">data</span> 目录拷到新设备的同一位置即可，无需额外导入导出</div>
     <div>4. 只恢复账目录数据、不要截图时，可以只拷 <span class="mono">homeledger.db</span></div>
   </div>

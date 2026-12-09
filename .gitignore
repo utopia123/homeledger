@@ -7,7 +7,6 @@ data-verify-*/
 .tmp/
 *.log
 dist/
-*.fpk
 *-out.txt
 ui-*.png
 _cc.txt
