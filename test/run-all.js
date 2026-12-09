@@ -57,13 +57,13 @@ function run(cmd, args, opts) {
     fs.rmSync(dataDir, { recursive: true, force: true });
     const server = spawn(process.execPath, ['server.js'], {
       cwd: ROOT,
-      env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DATA_DIR: dataDir, NODE_ENV: 'test' },
+      env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DATA_DIR: dataDir, NODE_ENV: 'test', ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'testadmin123' },
       stdio: 'ignore',
     });
     try {
       await healthz(15000);
       // DATA_DIR 必须同步传给套件进程：部分套件（如 ai-attachments）要读服务端的上传目录核对落盘文件
-      const { code, out } = await run(process.execPath, [path.join('test', suite)], { cwd: ROOT, env: { ...process.env, DATA_DIR: dataDir } });
+      const { code, out } = await run(process.execPath, [path.join('test', suite)], { cwd: ROOT, env: { ...process.env, DATA_DIR: dataDir, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'testadmin123' } });
       const m = out.match(/(\d+)\s*通过\s*\/\s*(\d+)\s*失败/);
       results.push({ suite, ok: code === 0, pass: m ? Number(m[1]) : null, fail: m ? Number(m[2]) : null, tail: out.trim().split('\n').slice(-3).join(' | ') });
     } catch (e) {

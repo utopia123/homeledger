@@ -41,7 +41,7 @@ const csrfOf = (html) => (html.match(/name="_csrf"\s+value="([^"]+)"/) || [])[1]
 
   /* --- 登录 --- */
   let r = await req('GET', '/login');
-  const loginRes = await req('POST', '/login', { form: { _csrf: csrfOf(r.text), username: 'admin', password: 'admin888' } });
+  const loginRes = await req('POST', '/login', { form: { _csrf: csrfOf(r.text), username: 'admin', password: process.env.ADMIN_PASSWORD || 'testadmin123' } });
   check('管理员登录', loginRes.status === 302, `HTTP ${loginRes.status}`);
   const cookie = loginRes.setCookie.map((c) => c.split(';')[0]).join('; ');
 

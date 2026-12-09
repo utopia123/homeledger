@@ -4,6 +4,7 @@
  * 纯后端：Express + EJS 服务端渲染 + SQLite，零前端框架、零原生依赖
  */
 const path = require('node:path');
+const crypto = require('node:crypto');
 const express = require('express');
 const session = require('express-session');
 
@@ -37,7 +38,10 @@ function bootstrapAdmin() {
   const c = db.get('SELECT COUNT(*) AS c FROM users');
   if (Number(c?.c || 0) > 0) return;
   const username = (process.env.ADMIN_USER || 'admin').trim();
-  const password = process.env.ADMIN_PASSWORD || 'admin888';
+  // 不给固定默认密码：没设 ADMIN_PASSWORD 就随机生成并打印到日志。
+  // 固定默认值一旦出现在公开仓库里，等于所有人共享同一个初始密码。
+  const fromEnv = String(process.env.ADMIN_PASSWORD || '').trim();
+  const password = fromEnv || crypto.randomBytes(9).toString('base64url');
   const info = db.run(
     'INSERT INTO users (username, password_hash, display_name, avatar_color, is_admin, created_at) VALUES (?,?,?,?,1,?)',
     username, auth.hashPassword(password), username, util.colorFor(username), db.nowStr()
@@ -45,10 +49,11 @@ function bootstrapAdmin() {
   db.createDefaultLedger(info.lastInsertRowid, username);
   db.setSetting('site.initialized', 'true');
   console.log('');
-  console.log('  ✅ 已为你创建初始管理员账号');
+  console.log('  ✅ 已创建初始管理员账号');
   console.log(`     用户名：${username}`);
-  console.log(`     密  码：${password}`);
+  console.log(`     密  码：${password}${fromEnv ? '' : '（随机生成，仅本次显示）'}`);
   console.log('     ⚠️  请登录后立即在「设置 → 账号安全」中修改密码');
+  if (!fromEnv) console.log('     提示：想指定密码就设置环境变量 ADMIN_PASSWORD');
   console.log('');
 }
 

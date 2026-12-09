@@ -16,7 +16,7 @@ description: 家账簿（HomeLedger）自动记账。当用户发送账单截图
 
 1. **`config.env`**（推荐，放在技能目录下，和 SKILL.md 同级）：
    ```
-   HOMELEDGER_URL=http://192.168.9.41:5111
+   HOMELEDGER_URL=http://192.168.1.10:5111
    HOMELEDGER_TOKEN=hl_xxxxx
    ```
    从 `config.env.example` 复制一份改就行。

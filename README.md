@@ -1,18 +1,16 @@
 <p>
-  <img src="public/icons/icon-512.png" width="76" height="76" alt="家账簿图标：柚子切面">
+  <img src="public/icons/icon-512.png" width="76" height="76" alt="家账簿图标">
 </p>
 
-# 家账簿 HomeLedger（utopia123 维护版）
+# 家账簿 HomeLedger
 
-> 图标是一颗柚子——取自家里孩子的名字。瓣是分类，中心是钱。
+自托管的家庭记账系统：网页记账 + AI 截图/文本自动记账 + 开放 API 对接 AI 助手（马维斯 / Hermes / OpenClaw）。数据全部存放在部署者自己的 NAS 或服务器上。
 
-> 本仓库 fork 自 [Panda-995/homeledger](https://github.com/Panda-995/homeledger)（维护版），后者 fork 自 [sucraft-hub/homeledger](https://github.com/sucraft-hub/homeledger)（原版，作者 [@蘇先生](https://github.com/sucraft-hub)）。感谢原作者與上游维护者的工作——本仓库在此基础上持续增强：全新 UI/移动端适配、开放 API 全量开放、AI 助手接入、大量安全与功能修复。上游有价值的更新也会酌情同步。
-
-**自托管的家庭记账系统**：网页手动记账 + AI 截图/文本自动记账 + 开放 API 对接聊天机器人（Hermes / OpenClaw 等），所有账目数据都留在你自己的 NAS / 服务器上。
+Fork 链：本仓库 ← [Panda-995/homeledger](https://github.com/Panda-995/homeledger) ← [sucraft-hub/homeledger](https://github.com/sucraft-hub/homeledger)（原作者 [@蘇先生](https://github.com/sucraft-hub)）。
 
 ---
 
-## ✨ 本 fork 的增强（相对源仓库）
+## ✨ 功能与改进
 
 **🎨 UI / UX**
 
@@ -88,20 +86,20 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 
 ### v1.13.5（2026-12-08）
 
-- 🍊 **新图标**：柚子切面（绿皮 + 7 瓣 + 中心 ¥），来自家里孩子的名字「柚子」；瓣对应分类，小尺寸也认得出
-- 📲 接全套尺寸：manifest 192/512（含 maskable）、apple-touch-icon 180、favicon.svg，安卓/iPhone 加桌面即显示
+- 🍊 **新图标**：柚子切面（绿皮 + 7 瓣 + 中心 ¥），瓣对应分类，小尺寸也认得出
+- 📲 提供全套尺寸：manifest 192/512（含 maskable）、apple-touch-icon 180、favicon.svg，安卓/iPhone 加桌面即显示
 
 ### v1.13.4（2026-12-08）
 
 - 🐞 **修**：系统分类与自建分类重名（如两个「餐饮」）时，快记页出现重复按钮 → 同名只保留第一个
-- 🔠 简洁版 12 个分类改 **4 列 3 行 + 大格子**，填掉分类区与金额之间的大块空白
-- ✍️ 备注行加大（13.5px / 内边距 12px），不再是一行贴着底部的小灰字
-- 📱 小屏自动退回紧凑尺寸并隐藏「已隐藏 N 个」说明，保证 12 个分类完整显示
+- 🔠 简洁版分类改为 4 列 3 行、格子加大，减少分类区与金额之间的空白
+- ✍️ 备注行加大（字号 13.5px、内边距 12px）
+- 📱 窄屏自动使用紧凑尺寸并隐藏分类裁剪说明，保证 12 个分类完整显示
 
 ### v1.13.3（2026-12-06）
 
 - 🐞 **修**：保存一笔后顶部「支出/收入」被「已记账」提示条压花 → 提示改浮层 toast，不参与排版
-- 🐞 **修**：选分类时自动聚焦金额、键盘顶出来挡分类区 → 选分类不抢焦点，并顺手收起键盘
+- 🐞 **修**：选分类时自动聚焦金额、键盘遮挡分类区 → 选分类不抢焦点并收起键盘
 - 🐞 **修**：不选分类也能存，明细分类列空白、报表出「未分类」→ 前后端双拦截 + 分类区抖动提示
 - 🐞 **修**：点「换分类」后直接保存仍记到上一次分类（幽灵分类）→ 换分类即清空选择
 - 🐞 **修**：保存按钮可连点重复入账 → 提交锁
@@ -166,7 +164,7 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 
 ### v1.9.1（2026-11-27）
 
-- 🏷️ **仓库与维护者身份切换为 `utopia123/homeledger`**：关于页反馈入口、作者/维护者署名、提 Issue 链接全部指向本仓库；保留原项目（sucraft-hub/homeledger，作者蘇先生）与上游 fork 的署名
+- 🏷️ **仓库地址为 `utopia123/homeledger`**，保留原项目（sucraft-hub/homeledger，作者蘇先生）署名
 - 🐳 **镜像地址改为 `ghcr.io/utopia123/homeledger`**（加速中转 `ghcr.milu.moe/utopia123/homeledger`）
 - ⚠️ 镜像由 GitHub Actions 在推送 `v*` tag 时构建，**fork 仓库首次需在 Actions 页面手动启用工作流**；镜像构建完成前，compose 里的新镜像地址拉不到
 
@@ -220,7 +218,7 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 - ✨ **日期/月份选择器支持年月直达**：标题中的「年份」「月份」均可点击——年份视图 12 格翻页可直达任意年份，月份一键直达，跨年日期不再需要连点左右箭头
 - 🐛 月份输入框（报表分析）打开时定位到已选月份，此前总是回到当前年
 - 🎨 直达视图完全复用现有面板样式（同款格子/箭头/悬停），风格统一
-- 📝 README「本 fork 的增强」补全为三大类完整清单
+- 📝 README 功能说明补全为三大类完整清单
 - ✅ 全站 22 页 × 手机/桌面双视口巡检通过；后端 8 套件 260 断言全绿
 
 ### v1.7.6（2026-10-05）
@@ -286,8 +284,8 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 
 ### v1.6.1（2026-10-04）
 
-- 🏷️ 关于页与项目署名切换为 fork 身份：提需求 / 报 Bug 指向本仓库，维护者标注为 fork 维护者
-- 📎 运行环境注明源仓库（sucraft-hub/homeledger，作者蘇先生）链接，保留 AI 辅助生成声明
+- 🏷️ 关于页署名与 Issue 入口更新
+- 📎 运行环境注明原项目链接，保留 AI 辅助声明
 
 ### v1.6.0（2026-10-04）
 
@@ -358,11 +356,11 @@ AI 截图/文本识别使用 OpenAI 兼容接口（智谱 GLM、通义、DeepSee
 - 开放 API 令牌只存 SHA-256 摘要，可随时吊销；权限跟随账本成员关系；写操作全量审计
 - 建议仅在局域网/VPN 内暴露端口；如需公网访问，请置于反向代理之后并启用 HTTPS
 
-## 🙏 致谢
+## 来源与授权
 
-- 原项目：[sucraft-hub/homeledger](https://github.com/sucraft-hub/homeledger)（作者 @蘇先生，应用内「关于」页保留了原署名与 AI 辅助声明）
+- 原项目：[sucraft-hub/homeledger](https://github.com/sucraft-hub/homeledger)（作者 @蘇先生）
 - 图标：[Lucide](https://lucide.dev)（ISC License）
 
 ## 📄 许可
 
-与源仓库保持一致。本 fork 的改动同样开放，欢迎 Issue/PR。
+与源仓库保持一致，详见源仓库 LICENSE。

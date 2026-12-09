@@ -94,7 +94,7 @@ function uploadFiles(dir = path.join(DATA_DIR, 'uploads')) {
 
   /* 登录 + 建令牌 */
   let r = await req('GET', '/login');
-  const loginRes = await req('POST', '/login', { form: { _csrf: csrfOf(r.text), username: 'admin', password: 'admin888' } });
+  const loginRes = await req('POST', '/login', { form: { _csrf: csrfOf(r.text), username: 'admin', password: process.env.ADMIN_PASSWORD || 'testadmin123' } });
   check('管理员登录', loginRes.status === 302, `HTTP ${loginRes.status}`);
   r = await req('GET', '/settings');
   await req('POST', '/settings/api-tokens', { form: { _csrf: csrfOf(r.text), name: 'attach-check' } });

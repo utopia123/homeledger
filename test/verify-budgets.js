@@ -138,7 +138,7 @@ const csrfOf = (html) => (html.match(/name="_csrf"\s+value="([^"]+)"/) || [])[1]
   }
 
   let r = await req('GET', '/login');
-  const login = await req('POST', '/login', { form: { _csrf: csrfOf(r.text), username: 'admin', password: 'admin888' } });
+  const login = await req('POST', '/login', { form: { _csrf: csrfOf(r.text), username: 'admin', password: process.env.ADMIN_PASSWORD || 'testadmin123' } });
   check('管理员登录', login.status === 302, `HTTP ${login.status}`);
 
   r = await req('GET', '/budgets');

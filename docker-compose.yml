@@ -18,7 +18,8 @@ services:
       SESSION_SECRET: "${SESSION_SECRET:-please-change-this-session-secret}"
       # 首次启动自动创建管理员（仅当库中还没有任何用户时生效）
       ADMIN_USER: "${ADMIN_USER:-admin}"
-      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin888}"
+      # 留空则首次启动随机生成并打印到日志：docker compose logs homeledger
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
       # 开放自助注册默认关闭（安全默认）；需要开放时改为 true
       ALLOW_REGISTER: "${ALLOW_REGISTER:-false}"
     volumes:
